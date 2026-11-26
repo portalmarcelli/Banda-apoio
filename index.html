@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Banda de Apoio — Louvor</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--card2:#1c2230;--line:#2a3244;--tx:#eef1f6;--mut:#8f98ab;--acc:#38d9a9;--accbg:rgba(56,217,169,.16);--pend:#4dabf7;--warn:#ffb020;--red:#e5383b;--amber:#f59f00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--card2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 10px;touch-action:manipulation;cursor:pointer;user-select:none}
+button:active{filter:brightness(1.35)}
+button:disabled{opacity:.45}
+select,input[type=number],input[type=text]{background:var(--card2);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+h1{font-size:22px;margin:0 0 8px}
+h2{font-size:15px;margin:0;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+small,.muted{color:var(--mut);font-size:13px}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 10px 4px}
+.state{display:flex;align-items:center;gap:8px;min-height:38px;border-radius:20px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;flex:none}
+.state.run .dot{background:var(--acc)}.state.sus .dot{background:var(--warn)}
+.top-info{margin-left:auto;font-weight:700;font-size:17px;white-space:nowrap}
+.banner{margin:4px 10px;padding:12px;border-radius:12px;background:#4a3300;border:1px solid var(--warn);font-weight:600;text-align:center}
+.tabs{position:sticky;top:50px;z-index:19;background:var(--bg);display:flex;gap:4px;padding:4px 10px 8px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:40px;border-radius:10px;font-size:14px;background:transparent}
+.tabs button.on{background:var(--card2);border-color:var(--acc);color:var(--acc)}
+main{padding:0 10px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:stretch}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.keys button{min-height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.keys button b{font-size:20px}.keys button small{font-size:10px}
+.keys button.on{background:var(--acc);color:#04130e;border-color:var(--acc)}
+.keys button.on small{color:#04130e}
+.seg{display:flex;gap:4px}
+.seg button{min-height:40px;font-size:14px}
+.seg button.on,.seg4 button.on{background:var(--acc);color:#04130e;border-color:var(--acc)}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.seg4 button{min-height:52px;font-weight:700;font-size:14px}
+.seg4 button.pend{border:2px dashed var(--pend);color:var(--pend)}
+.tog{min-width:118px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;letter-spacing:.03em}
+.tog .ind{width:12px;height:12px;border-radius:50%;background:#444}
+.tog.on{background:var(--accbg);border:2px solid var(--acc)}
+.tog.on .ind{background:var(--acc)}
+.tog.busy .ind,.tog.stopping .ind{background:var(--warn)}
+.picker{flex:1;display:flex;gap:6px;align-items:center;min-width:0}
+.pname{flex:1;min-width:0;text-align:center}
+.pname b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq{min-width:52px;font-size:22px;font-weight:700}
+.bpmrow{display:grid;grid-template-columns:56px 1fr 56px 1.2fr;gap:6px;margin-top:10px}
+.bpmrow input{text-align:center;font-size:26px;font-weight:800;min-height:56px}
+.tap{font-weight:800;font-size:18px;min-height:56px}
+.tap.flash{background:var(--acc);color:#04130e}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.acts button{min-height:52px;font-size:14px;font-weight:600;padding:0 4px}
+.acts .w2{grid-column:span 2}
+.acts button.armed{border:2px solid var(--pend);color:var(--pend)}
+.slider{display:grid;grid-template-columns:auto 1fr 52px;gap:10px;align-items:center;margin-top:8px}
+.slider output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.field{display:block;margin:10px 0}
+.field>span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.warn{margin-top:10px;padding:10px;border-radius:10px;background:#3d2c00;border:1px solid var(--warn);font-size:14px}
+.stopbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 25%)}
+.stop{min-height:68px;border:none;border-radius:16px;font-weight:900;font-size:18px;letter-spacing:.03em;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stop.soft{background:var(--amber);color:#1d1300}.stop.soft small{color:#3d2a00;font-weight:600}
+.stop.now{background:var(--red);color:#fff}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,6,10,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.ov-card{max-width:420px;text-align:center}
+.big{min-height:72px;width:100%;font-size:20px;font-weight:800;background:var(--acc);color:#04130e;border:none;margin:16px 0}
+.primary{background:var(--acc);color:#04130e;border:none;font-weight:700;width:100%}
+.danger{border-color:var(--red);color:#ff8a8c}
+.mgroup{margin-top:12px}
+.mgroup>small{display:block;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.mitem{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:var(--card2)}
+.mitem.sel{border:2px solid var(--acc)}
+.mmain{width:100%;text-align:left;background:transparent;border:none;padding:4px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.mbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:6px}
+.mbtns button,.mbtns select{min-height:42px;font-size:13px}
+.stylebtn{width:100%;text-align:left;display:block;padding:10px;margin-bottom:6px;min-height:60px}
+.stylebtn.on{border:2px solid var(--acc);background:var(--accbg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-width:58px;min-height:44px}
+.strip{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:var(--card2)}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sh .ind{width:12px;height:12px;border-radius:50%;background:#444}
+.strip.play .sh .ind{background:var(--acc)}
+.sh .st{margin-left:auto;color:var(--mut);font-size:13px}
+.sbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.sbtns button{min-height:46px;font-size:13px;padding:0 4px}
+.sbtns button.on{background:var(--warn);color:#1d1300}
+.meter{height:12px;border-radius:6px;background:#0a0c10;overflow:hidden;margin-top:8px}
+.meter div{height:100%;width:0;background:var(--acc)}
+.catrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-bottom:6px;align-items:center}
+.catrow button{min-height:42px;font-size:13px}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.diag{font-size:13px;color:var(--mut);white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace}
+#toast{position:fixed;left:10px;right:10px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#toast div{background:#222a3a;border:1px solid var(--line);padding:10px 12px;border-radius:12px;font-size:14px}
+#toast div.err{background:#3b1013;border-color:var(--red)}
+@media (min-width:760px){#tab-live.on{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tab-live .card{margin-bottom:0}#tab-live .card:first-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+
+<div id="unlock" class="overlay">
+  <div class="ov-card">
+    <h1>Banda de Apoio — Louvor</h1>
+    <p>Toque no botão para ligar o motor de áudio.<br>Nada vai tocar até você mandar.</p>
+    <button class="big" data-act="unlock">Ativar áudio</button>
+    <p class="muted" id="envInfo"></p>
+  </div>
+</div>
+
+<header class="top">
+  <button id="audioState" class="state" data-act="unlock"><span class="dot"></span><span id="audioStateTxt">Áudio desligado</span></button>
+  <div class="top-info"><span id="hdrKey">C</span> · <span id="hdrBpm">72</span> BPM · <span id="hdrSig">4/4</span></div>
+</header>
+<div id="resumeBar" class="banner hidden" data-act="unlock">O sistema pausou o áudio. Toque aqui para retomar.</div>
+
+<nav class="tabs">
+  <button data-tab="live" class="on">Ao vivo</button>
+  <button data-tab="pads">Pads</button>
+  <button data-tab="drums">Bateria</button>
+  <button data-tab="songs">Repertório</button>
+  <button data-tab="mixer">Mixer</button>
+  <button data-tab="config">Config.</button>
+</nav>
+
+<main>
+<!-- ===================== AO VIVO ===================== -->
+<section id="tab-live" class="tab on">
+  <div class="card">
+    <div class="card-h">
+      <h2>Música</h2>
+      <div class="seg" id="mornSeg">
+        <button data-act="morn" data-v="0">Original</button>
+        <button data-act="morn" data-v="-1">−½ tom</button>
+        <button data-act="morn" data-v="-2">−1 tom</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="sq" data-act="songStep" data-d="-1" aria-label="Música anterior">‹</button>
+      <select id="songSel" aria-label="Música"></select>
+      <button class="sq" data-act="songStep" data-d="1" aria-label="Próxima música">›</button>
+    </div>
+    <div id="songInfo" class="muted" style="margin:8px 0"></div>
+    <button class="primary" data-act="songApply" id="btnSongApply">Aplicar esta música</button>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <h2>Tom</h2>
+      <div class="seg" id="modeSeg">
+        <button data-act="mode" data-v="maior">Maior</button>
+        <button data-act="mode" data-v="menor">Menor</button>
+      </div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="warn hidden" id="padWarn"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button class="tog" id="padTog" data-act="padToggle"><span class="ind"></span><span>PAD</span><small id="padTogSub">parado</small></button>
+      <div class="picker">
+        <button class="sq" data-act="padPrev" aria-label="Pad anterior">‹</button>
+        <div class="pname"><b id="padName">—</b><small id="padInfo"></small></div>
+        <button class="sq" data-act="padNext" aria-label="Próximo pad">›</button>
+      </div>
+    </div>
+    <label class="slider"><span>Volume</span><input type="range" min="0" max="100" data-mix="pad"><output></output></label>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button class="tog" id="drTog" data-act="drumsToggle"><span class="ind"></span><span>BATERIA</span><small id="drTogSub">parada</small></button>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+        <select id="styleSel" aria-label="Estilo de bateria"></select>
+        <small id="styleInfo"></small>
+      </div>
+    </div>
+    <div class="bpmrow">
+      <button class="sq" data-act="bpm" data-d="-1">−</button>
+      <input id="bpmIn" type="number" inputmode="decimal" min="40" max="200" step="0.5" aria-label="BPM">
+      <button class="sq" data-act="bpm" data-d="1">+</button>
+      <button class="tap" id="tapBtn" data-act="tap">TAP</button>
+    </div>
+    <div class="seg4" id="intSeg">
+      <button data-act="int" data-v="1">Suave</button>
+      <button data-act="int" data-v="2">Moderado</button>
+      <button data-act="int" data-v="3">Forte</button>
+      <button data-act="int" data-v="4">Clímax</button>
+    </div>
+    <div class="acts">
+      <button data-act="fill" id="btnFill">Virada</button>
+      <button data-act="fillUp" id="btnFillUp">Virada ↑</button>
+      <button data-act="crash">Prato</button>
+      <button data-act="pause" id="btnPause">Pausar</button>
+      <button data-act="rampUp" id="btnRampUp">Crescer</button>
+      <button data-act="rampDown" id="btnRampDown">Reduzir</button>
+      <button data-act="snap" id="btnSnap">Estalo 2 e 4</button>
+      <button data-act="end" id="btnEnd">Finalizar</button>
+    </div>
+    <label class="slider"><span>Volume</span><input type="range" min="0" max="100" data-mix="drums"><output></output></label>
+  </div>
+</section>
+
+<!-- ===================== PADS ===================== -->
+<section id="tab-pads" class="tab">
+  <div class="card">
+    <h2>Modelos de pad</h2>
+    <p class="muted">Toque no nome para usar. Os pads “gerados” são sintetizados no próprio app, sem terça (neutros): servem para tom maior e menor.</p>
+    <div id="padList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Importar áudio de pad</h2>
+    <p class="muted">MP3, WAV, OGG ou M4A. Um arquivo por modelo é suficiente: informe o tom em que ele foi gravado e o app transpõe para os outros 11. Se quiser mais qualidade em tons distantes, adicione ao mesmo modelo arquivos gravados em outros tons — o app escolhe sempre o mais próximo.</p>
+    <label class="field"><span>Arquivo</span><input type="file" id="impFile" accept="audio/*,.mp3,.wav,.ogg,.m4a"></label>
+    <label class="field"><span>Destino</span><select id="impTarget"></select></label>
+    <label class="field" id="impNameF"><span>Nome do modelo</span><input type="text" id="impName" placeholder="Ex.: Warm Pad (Dó)"></label>
+    <label class="field"><span>Tom em que o arquivo foi gravado</span><select id="impKey"></select></label>
+    <label class="field" id="impQualF"><span>Caráter harmônico</span>
+      <select id="impQual">
+        <option value="neutro">Neutro (sem terça — serve para maior e menor)</option>
+        <option value="maior">Acorde maior</option>
+        <option value="menor">Acorde menor</option>
+      </select></label>
+    <label class="field" id="impCatF"><span>Categoria</span><select id="impCat"></select></label>
+    <button class="primary" data-act="import" id="btnImport">Importar</button>
+    <p class="muted" id="impStatus"></p>
+  </div>
+
+  <div class="card">
+    <h2>Categorias</h2>
+    <div id="catList" style="margin-top:10px"></div>
+    <div class="row"><input type="text" id="catNew" placeholder="Nova categoria"><button data-act="catAdd">Adicionar</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Ajustes do pad</h2>
+    <label class="field"><span>Fade-in ao iniciar: <output data-out="pad.fadeIn"></output> s</span><input type="range" min="0.5" max="12" step="0.5" data-set="pad.fadeIn"></label>
+    <label class="field"><span>Fade-out ao parar o pad: <output data-out="pad.fadeOut"></output> s</span><input type="range" min="0.5" max="15" step="0.5" data-set="pad.fadeOut"></label>
+    <label class="field"><span>Transição ao trocar tom ou modelo: <output data-out="pad.xfade"></output> s</span><input type="range" min="0.3" max="5" step="0.1" data-set="pad.xfade"></label>
+    <label class="field"><span>Brilho (filtro de agudos): <output data-out="pad.tone"></output></span><input type="range" min="0" max="1" step="0.01" data-set="pad.tone"></label>
+    <label class="field"><span>Corte de graves (para não brigar com a mão esquerda): <output data-out="pad.lowcut"></output> Hz</span><input type="range" min="30" max="400" step="5" data-set="pad.lowcut"></label>
+    <label class="field"><span>Direção da transposição</span>
+      <select data-set="pad.dir">
+        <option value="nearest">Mais próxima (máx. 6 semitons — recomendado)</option>
+        <option value="up">Sempre para cima</option>
+        <option value="down">Sempre para baixo</option>
+      </select></label>
+    <label class="field"><span>Crossfade do loop (arquivos importados): <output data-out="pad.loopXf"></output> s</span><input type="range" min="0.5" max="6" step="0.5" data-set="pad.loopXf"></label>
+    <label class="field"><span>Trecho máximo usado de cada arquivo (economia de memória): <output data-out="pad.maxLen"></output> s</span><input type="range" min="20" max="180" step="5" data-set="pad.maxLen"></label>
+  </div>
+</section>
+
+<!-- ===================== BATERIA ===================== -->
+<section id="tab-drums" class="tab">
+  <div class="card">
+    <h2>Estilos</h2>
+    <p class="muted">Durante a execução, a troca de estilo entra no início do próximo compasso.</p>
+    <div id="styleList"></div>
+  </div>
+  <div class="card">
+    <h2>Andamento rápido</h2>
+    <div class="chips" style="margin-top:10px">
+      <button data-act="bpm" data-d="-5">−5</button><button data-act="bpm" data-d="5">+5</button>
+      <button data-act="bpmSet" data-v="60">60</button><button data-act="bpmSet" data-v="66">66</button>
+      <button data-act="bpmSet" data-v="72">72</button><button data-act="bpmSet" data-v="80">80</button>
+      <button data-act="bpmSet" data-v="90">90</button><button data-act="bpmSet" data-v="100">100</button>
+      <button data-act="bpmSet" data-v="110">110</button><button data-act="bpmSet" data-v="120">120</button>
+      <button data-act="bpmSet" data-v="140">140</button>
+    </div>
+    <p class="muted">Em 6/8 o BPM é o pulso (semínima pontuada): 6/8 lento costuma ficar entre 45 e 70.</p>
+  </div>
+  <div class="card">
+    <h2>Ajustes</h2>
+    <label class="field"><span>Som da bateria</span>
+      <select data-set="drums.kit">
+        <option value="acoustic">Acústica gravada (samples reais — recomendado)</option>
+        <option value="synth">Sintetizada (reserva, mais leve)</option>
+      </select></label>
+    <label class="field"><span>Mudança de intensidade entra no…</span>
+      <select data-set="drums.quant"><option value="bar">Próximo compasso</option><option value="beat">Próximo tempo</option></select></label>
+    <label class="field"><span>Crescer/Reduzir: um degrau a cada</span>
+      <select data-set="drums.rampEvery"><option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option></select></label>
+    <label class="field"><span>Humanização (variação de tempo e força): <output data-out="drums.humanize"></output></span><input type="range" min="0" max="1" step="0.05" data-set="drums.humanize"></label>
+    <label class="field"><span>Volume do estalo / palma: <output data-out="drums.snapLevel"></output></span><input type="range" min="0.1" max="1.2" step="0.05" data-set="drums.snapLevel"></label>
+    <label class="field"><span>Ambiência de sala: <output data-out="drums.room"></output></span><input type="range" min="0" max="0.8" step="0.05" data-set="drums.room"></label>
+    <label class="field"><span>Fade-out ao parar a bateria pelo botão BATERIA: <output data-out="drums.fadeOut"></output> s</span><input type="range" min="0.5" max="10" step="0.5" data-set="drums.fadeOut"></label>
+    <label class="chk"><input type="checkbox" data-set="drums.crashAfterFill"> Prato no tempo 1 depois da virada</label>
+    <label class="chk"><input type="checkbox" data-set="drums.crashOnResume"> Prato ao retomar depois da pausa</label>
+  </div>
+  <div class="card">
+    <h2>Sobre o som da bateria</h2>
+    <p class="muted">A bateria acústica usa amostras reais do kit <b>Virtuosity Drums</b> (Versilian Studios e Karoryfer Samples, licença CC0 — domínio público, uso livre inclusive em cultos e eventos). Cada batida é montada com microfone de peça, overhead e sala, e tem de 2 a 12 camadas de intensidade com variações (round-robin). Assim, nenhuma batida soa idêntica à anterior. Peças: bumbo, caixa, cross-stick, chimbal fechado/aberto/pedal, condução, ataque, 2 tons, shaker e pandeirola.</p>
+    <p class="muted">Se os arquivos da pasta <code>drums/acoustic</code> não puderem ser lidos (por exemplo, app aberto como arquivo local), o app usa automaticamente a bateria sintetizada.</p>
+    <p class="muted" id="kitStatus"></p>
+  </div>
+</section>
+
+<!-- ===================== REPERTÓRIO ===================== -->
+<section id="tab-songs" class="tab">
+  <div class="card hidden" id="songEdit">
+    <h2 id="seTitle">Editar música</h2>
+    <label class="field"><span>Nome</span><input type="text" id="seName"></label>
+    <label class="field"><span>Artista / ministério</span><input type="text" id="seArtist"></label>
+    <div class="row">
+      <label class="field" style="flex:1"><span>Tom original</span><select id="seKey"></select></label>
+      <label class="field" style="flex:1"><span>Modo</span><select id="seMode"><option value="maior">Maior</option><option value="menor">Menor</option></select></label>
+    </div>
+    <div class="row">
+      <label class="field" style="flex:1"><span>BPM</span><input type="number" id="seBpm" min="40" max="200" step="0.5" inputmode="decimal"></label>
+      <label class="chk" style="flex:1;margin-top:28px"><input type="checkbox" id="seBpmOk"> BPM confirmado</label>
+    </div>
+    <label class="field"><span>Estilo de bateria</span><select id="seStyle"></select></label>
+    <div class="row">
+      <label class="field" style="flex:1"><span>Intensidade inicial</span><select id="seInt"><option value="1">Suave</option><option value="2">Moderado</option><option value="3">Forte</option><option value="4">Clímax</option></select></label>
+      <label class="chk" style="flex:1;margin-top:28px"><input type="checkbox" id="seSnap"> Estalo 2 e 4</label>
+    </div>
+    <div class="row">
+      <label class="field" style="flex:2"><span>Pad</span><select id="sePad"></select></label>
+      <label class="field" style="flex:1"><span>Reverb</span><select id="seRev"><option value="leve">Leve</option><option value="moderado">Moderado</option></select></label>
+    </div>
+    <label class="field"><span>Observações</span><textarea id="seNotes" rows="3" style="width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit"></textarea></label>
+    <button data-act="seCapture" style="width:100%;margin-bottom:8px">Usar tom, BPM, estilo e pad que estão no "Ao vivo" agora</button>
+    <div class="row">
+      <button class="primary" data-act="seSave" style="flex:2">Salvar</button>
+      <button data-act="seCancel" style="flex:1">Cancelar</button>
+    </div>
+    <button class="danger" data-act="seDelete" id="seDelete" style="width:100%;margin-top:8px">Excluir música</button>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Repertório</h2><button data-act="songNew">+ Nova</button></div>
+    <p class="muted">BPM marcado com ≈ é estimativa: confirme tocando junto com a gravação (use o TAP no Ao vivo e depois "Usar … agora" ao editar). Tom "—" = ainda não cadastrado.</p>
+    <div id="songList"></div>
+  </div>
+</section>
+
+<!-- ===================== MIXER ===================== -->
+<section id="tab-mixer" class="tab">
+  <div class="strip" id="stripPad">
+    <div class="sh"><span class="ind"></span><b>Pad</b><span class="st" id="stPad">parado</span></div>
+    <label class="slider"><span>Vol.</span><input type="range" min="0" max="100" data-mix="pad"><output></output></label>
+    <div class="sbtns">
+      <button data-act="chOn" data-ch="pad">▶ Ativar</button>
+      <button data-act="chMute" data-ch="pad">Mute</button>
+      <button data-act="chSoft" data-ch="pad">Parar suave</button>
+      <button data-act="chNow" data-ch="pad">Parar agora</button>
+    </div>
+  </div>
+  <div class="strip" id="stripDrums">
+    <div class="sh"><span class="ind"></span><b>Bateria</b><span class="st" id="stDrums">parada</span></div>
+    <label class="slider"><span>Vol.</span><input type="range" min="0" max="100" data-mix="drums"><output></output></label>
+    <div class="sbtns">
+      <button data-act="chOn" data-ch="drums">▶ Ativar</button>
+      <button data-act="chMute" data-ch="drums">Mute</button>
+      <button data-act="chSoft" data-ch="drums">Parar suave</button>
+      <button data-act="chNow" data-ch="drums">Parar agora</button>
+    </div>
+  </div>
+  <div class="strip" id="stripMaster">
+    <div class="sh"><span class="ind"></span><b>Volume geral</b><span class="st" id="stLim">limitador ativo</span></div>
+    <label class="slider"><span>Vol.</span><input type="range" min="0" max="100" data-mix="master"><output></output></label>
+    <div class="meter"><div id="meterBar"></div></div>
+    <div class="sbtns">
+      <button data-act="chMute" data-ch="master">Mute geral</button>
+      <button data-act="stopSoft" class="w2" style="grid-column:span 2">Parar tudo (suave)</button>
+      <button data-act="stopNow">Parar agora</button>
+    </div>
+  </div>
+  <p class="muted">Há um limitador na saída que segura picos antes de o sinal chegar à mesa de som. Mudanças de volume são suavizadas para não dar trancos.</p>
+</section>
+
+<!-- ===================== CONFIG ===================== -->
+<section id="tab-config" class="tab">
+  <div class="card">
+    <h2>Botões de emergência</h2>
+    <label class="field"><span>Duração do PARAR SUAVE: <output data-out="stopFade"></output> s</span><input type="range" min="1" max="15" step="0.5" data-set="stopFade"></label>
+  </div>
+  <div class="card">
+    <h2>Aparelho</h2>
+    <label class="chk"><input type="checkbox" data-set="wakeLock"> Manter a tela ligada enquanto o app estiver aberto</label>
+    <p class="muted" id="wakeStatus"></p>
+    <label class="field"><span>Latência do áudio (vale ao recarregar o app)</span>
+      <select data-set="latency">
+        <option value="interactive">Baixa — resposta mais rápida, pode falhar em aparelhos fracos</option>
+        <option value="balanced">Equilibrada (recomendado)</option>
+        <option value="playback">Alta — máxima estabilidade, botões respondem mais devagar</option>
+      </select></label>
+  </div>
+  <div class="card">
+    <h2>Backup</h2>
+    <label class="chk"><input type="checkbox" id="expAudio"> Incluir os áudios importados (arquivo fica grande)</label>
+    <button class="primary" data-act="export">Exportar configurações (JSON)</button>
+    <label class="field"><span>Importar backup</span><input type="file" id="impCfg" accept=".json,application/json"></label>
+  </div>
+  <div class="card">
+    <h2>Diagnóstico</h2>
+    <div class="diag" id="diag"></div>
+    <button data-act="diag" style="margin-top:8px">Atualizar</button>
+  </div>
+  <div class="card">
+    <h2>Zona de perigo</h2>
+    <button class="danger" data-act="wipe" style="width:100%">Apagar todos os dados do app</button>
+  </div>
+  <p class="muted" id="verInfo"></p>
+</section>
+</main>
+
+<div id="toast"></div>
+
+<footer class="stopbar">
+  <button class="stop soft" data-act="stopSoft">PARAR SUAVE<small id="stopSoftInfo">4 s</small></button>
+  <button class="stop now" data-act="stopNow">PARAR AGORA</button>
+</footer>
+
+<script>
+'use strict';
+const APP_VER = '0.3 — Etapas 1 a 3 (pads, transposição, bateria, intensidades, viradas)';
+
+/* =========================================================
+   Utilidades
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function toast(msg, kind) {
+  const box = $('#toast'), d = document.createElement('div');
+  d.textContent = msg; if (kind) d.className = kind;
+  box.appendChild(d);
+  setTimeout(() => d.remove(), kind === 'err' ? 6000 : 2800);
+  while (box.children.length > 3) box.firstChild.remove();
+}
+
+const KEY_SHORT = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const KEY_FULL = ['C', 'C# / Db', 'D', 'D# / Eb', 'E', 'F', 'F# / Gb', 'G', 'G# / Ab', 'A', 'A# / Bb', 'B'];
+const KEY_ALT = ['Dó', 'Db', 'Ré', 'D#', 'Mi', 'Fá', 'Gb', 'Sol', 'G#', 'Lá', 'A#', 'Si'];
+const KEY_PT = ['Dó', 'Dó♯ / Ré♭', 'Ré', 'Ré♯ / Mi♭', 'Mi', 'Fá', 'Fá♯ / Sol♭', 'Sol', 'Sol♯ / Lá♭', 'Lá', 'Lá♯ / Si♭', 'Si'];
+const keyName = (k, mode) => KEY_SHORT[k] + (mode === 'menor' ? 'm' : '');
+const INT_NAMES = ['', 'Suave', 'Moderado', 'Forte', 'Clímax'];
+
+/* =========================================================
+   Configurações (localStorage)
+   ========================================================= */
+const LS_KEY = 'bandaApoio.v1';
+/* Repertório inicial. Tom = null quando ainda não foi confirmado; BPM são ESTIMATIVAS (bpmOk:false) até o usuário confirmar. */
+const SONGS_SEED = [
+  ['Chuva de Poder', 'Eyshila', 4, 72, 'worship-moderado', 2, 'g-warm', false, 'Ao vivo, congregacional. Comece em Suave e suba no refrão.'],
+  ['Lugar Seguro', 'Alice e Anderson Freire', 5, 68, 'worship-lento', 1, 'g-soft', true, 'Teclado: transpose −12 (oitava abaixo). Balada: estalo no verso, bateria só a partir do refrão.'],
+  ['Eu Escolho Te Louvar', 'Mariana Valadão', 7, 74, 'worship-moderado', 2, 'g-ambient', false, 'Música longa: bom momento para Crescer / Reduzir.'],
+  ['Árvore Cortada', 'Valesca Mayssa e Kellen Byanca', null, 70, 'acustico-suave', 1, 'g-soft', true, 'Versão acústica. Tom provável Fá (F) — introdução F–Dm–Bb–Gm nas cifras publicadas; confirmar.'],
+  ['Nada Pode Calar Um Adorador', 'Eyshila e Isadora Pompeo', null, 76, 'worship-moderado', 2, 'g-warm', false, 'Pegada firme; Forte no refrão.'],
+  ['Não É Tarde', 'Fernanda Brum e Eyshila', null, 70, 'balada', 1, 'g-warm', false, 'Balada.'],
+  ['Se Não Fosse Deus', 'Thalita Roberta e Maria Marçal', null, 68, 'balada', 1, 'g-soft', true, ''],
+  ['Me Derramar + Alfa e Ômega', 'Eyshila e Marine Friesen', null, 66, 'worship-lento', 1, 'g-ambient', false, 'Ministração: dá para tirar a bateria e ficar só no pad.'],
+  ['Deserto', 'Maria Marçal', null, 70, 'balada', 1, 'g-deep', false, ''],
+  ['Dependente', 'Gislaine e Mylena', null, 66, 'balada', 1, 'g-warm', false, ''],
+  ['Eu Me Rendo', 'Julia Vitória', null, 66, 'acustico-suave', 1, 'g-soft', true, 'Versão acústica.'],
+  ['Oh, Quão Lindo Esse Nome É', 'Kailane Frauches (Hillsong)', null, 68, 'worship-lento', 1, 'g-ambient', false, 'Original da Hillsong (What a Beautiful Name): Ré (D), cerca de 68 BPM. Conferir o tom da versão da Kailane.'],
+  ['Deixa', 'Maria Marçal', null, 70, 'acustico-suave', 1, 'g-soft', true, 'Versão acústica.'],
+  ['Na Casa de Deus', 'Eyshila e Wilian Nascimento', null, 88, 'pop-worship', 2, 'g-bright', false, 'Pegada mais alegre — confirmar andamento.'],
+  ['Casa de Bênção + Lugar de Vida', 'Eyshila', null, 76, 'worship-moderado', 2, 'g-warm', false, 'Medley longo: as duas músicas podem ter andamentos diferentes. Ajuste o BPM na passagem.'],
+  ['Palavras', 'Julia Vitória', null, 70, 'acustico-suave', 1, 'g-soft', true, ''],
+  ['Eu Vou Orar + Lindo Momento', 'Yasmin Teixeira', null, 72, 'worship-moderado', 1, 'g-ambient', false, 'Medley ao vivo.'],
+  ['Amigo Espírito Santo', 'Anna Clara Rocha', null, 68, 'worship-lento', 1, 'g-ether', false, ''],
+  ['Creio Que Tu És a Cura', 'Gabriela Rocha', null, 72, 'worship-moderado', 1, 'g-warm', false, ''],
+  ['Quebrantado', 'Ministério Vineyard', null, 64, 'worship-lento', 1, 'g-soft', false, ''],
+  ['Teu Amor Não Falha', 'Nívea Soares', null, 74, 'worship-moderado', 2, 'g-warm', false, 'Versão estendida: use Crescer na parte final.'],
+  ['Eu e Minha Casa', 'Julliany Souza e Léo Brandão', null, 68, 'balada', 1, 'g-soft', true, ''],
+  ['Santo Espírito', 'Nívea Soares', null, 66, 'worship-lento', 1, 'g-ambient', false, 'Versão longa: ótima para ministração só com pad.'],
+  ['Sossega', 'Canção e Louvor', 10, 72, 'acustico-suave', 1, 'g-soft', true, 'Violão: capo 3 (desenho de Sol). Teclado: transpose −12 (oitava abaixo).'],
+  ['Transformada', 'Eyshila e Cassiane', null, 80, 'pop-worship', 2, 'g-warm', false, ''],
+  ['Aclame ao Senhor', 'Diante do Trono', null, 74, 'worship-lento', 1, 'g-cine', false, 'Balada que cresce: comece Suave e use Crescer até o final.'],
+  ['Eu Cuido de Ti', 'Canção e Louvor', null, 70, 'acustico-suave', 1, 'g-soft', true, ''],
+  ['Deus Que Eu Amo', '', 5, 70, 'worship-moderado', 1, 'g-warm', false, 'Violão: capo 5 (desenho de Dó). Teclado: transpose −2 (tocando em Sol). Artista a confirmar.']
+].map((r, i) => ({ id: 's' + (i + 1), name: r[0], artist: r[1], key: r[2], mode: 'maior', bpm: r[3], bpmOk: false, style: r[4], intensity: r[5], pad: r[6], snap: r[7], notes: r[8] }));
+/* Repertório do retiro (tabela "Repertório musical | Retiro de mulheres" enviada pelo usuário).
+   Colunas: nome, artista, tom, BPM, BPM confiável?, estilo, intensidade, pad ('' = sem pad), estalo, reverb, observações. */
+const RETIRO = [
+  ['Chuva de Poder', 'Eyshila', 4, 130, true, 'louvor-animado', 2, 'g-bright', true, 'leve', 'Pop gospel. Se 130 ficar corrido para as vozes, use 65 com Worship moderado (meio tempo).'],
+  ['Lugar Seguro', 'Alice e Anderson Freire', 5, 82, false, 'pop-worship', 1, 'g-warm', true, 'leve', 'Pop gospel. Teclado: transpose −12 (oitava abaixo). BPM de outra gravação (R) — conferir.'],
+  ['Eu Escolho Te Louvar', 'Mariana Valadão', 7, 86, false, 'pop-worship', 1, 'g-warm', true, 'leve', 'Pop worship. BPM de outra gravação (R) — conferir.'],
+  ['Árvore Cortada', 'Valesca Mayssa e Kellen Byanca', 5, 68, false, 'balada', 1, 'g-warm', false, 'moderado', 'Balada pentecostal. Referência de outra gravação (R) — conferir.'],
+  ['Nada Pode Calar um Adorador', 'Eyshila e Isadora Pompeo', 6, 70, false, 'balada', 1, 'g-warm', false, 'moderado', 'Começa em F# e MODULA para G: na modulação, toque G no Ao vivo (o pad acompanha). Referência R — conferir.'],
+  ['Não É Tarde', 'Fernanda Brum e Eyshila', 4, 73, true, 'balada', 1, 'g-warm', false, 'moderado', 'Balada gospel.'],
+  ['Se Não Fosse Deus', 'Thalita Roberta e Maria Marçal', 10, 79, true, 'worship-moderado', 1, 'g-warm', true, 'leve', 'Gospel congregacional.'],
+  ['Me Derramar + Alfa e Ômega', 'Eyshila e Marine Friesen', 4, 68, true, 'worship-lento', 1, 'g-ambient', false, 'moderado', 'Worship lento. Tom marcado com * — conferir se o medley muda de tom na passagem.'],
+  ['Deserto', 'Maria Marçal', 11, 75, true, 'balada', 1, 'g-deep', false, 'moderado', 'Balada pentecostal.'],
+  ['Dependente', 'Gislaine e Mylena', 8, 70.5, true, 'balada', 1, 'g-warm', false, 'moderado', 'Balada pentecostal.'],
+  ['Eu Me Rendo', 'Julia Vitória (acústico)', 10, 75, true, 'acustico-suave', 1, 'g-soft', false, 'moderado', 'Worship acústico.'],
+  ['Oh, Quão Lindo Esse Nome É', 'Kailane Frauches', 2, 62.5, false, 'worship-lento', 1, 'g-ambient', false, 'moderado', 'Worship atmosférico. Referência R — conferir.'],
+  ['Deixa', 'Maria Marçal (acústico)', 7, 67, true, 'acustico-suave', 1, 'g-soft', false, 'leve', 'Balada acústica.'],
+  ['Na Casa de Deus', 'Eyshila e Wilian Nascimento', 5, 134, true, 'louvor-animado', 2, 'g-bright', true, 'leve', 'Pop gospel. Se ficar corrido, use 67 com Worship moderado (meio tempo).'],
+  ['Casa de Bênção + Lugar de Vida', 'Eyshila', 0, 95, false, 'pop-worship', 2, 'g-warm', true, 'leve', 'Gospel congregacional. Tom marcado com * — conferir modulação/tom de "Lugar de Vida" na passagem do medley.'],
+  ['Palavras', 'Julia Vitória', 7, 66.5, true, 'balada', 1, 'g-soft', false, 'moderado', 'Balada emocional.'],
+  ['Eu Vou Orar + Lindo Momento', 'Yasmin Teixeira', 4, 62, false, 'worship-lento', 1, 'g-ether', false, 'moderado', 'Worship espontâneo. "Eu Vou Orar" em E; "Lindo Momento" em C# — na passagem, toque C# no Ao vivo. Conferir (*).'],
+  ['Amigo Espírito Santo', 'Anna Clara Rocha', 7, 68, false, 'worship-lento', 1, 'g-ether', false, 'moderado', 'Gospel de adoração. BPM A CONFERIR (68 é estimativa).'],
+  ['Creio Que Tu És a Cura', 'Gabriela Rocha', 6, 78, false, 'worship-moderado', 1, 'g-ambient', false, 'moderado', 'Worship crescente: comece Suave e use Crescer. Referência R — conferir.'],
+  ['Quebrantado', 'Ministério Vineyard', 11, 97, false, 'acustico-suave', 1, 'g-soft', true, 'leve', 'Pop worship acústico. Referência R — conferir.'],
+  ['Teu Amor Não Falha', 'Nívea Soares (estendida)', 0, 114.5, true, 'worship-intenso', 2, 'g-bright', false, 'leve', 'Pop rock worship (114–115). Versão estendida: use Crescer na parte final.'],
+  ['Eu e Minha Casa', 'Julliany Souza e Léo Brandão', 5, 67, false, 'balada', 1, 'g-soft', false, 'moderado', 'Balada worship. Referência R — conferir.'],
+  ['Santo Espírito', 'Nívea Soares', 2, 71.5, true, 'worship-lento', 1, 'g-ambient', false, 'moderado', 'Worship espontâneo. Versão longa: ótima para ministração só com pad.'],
+  ['Sossega', 'Canção e Louvor (Live Session)', 10, 111, false, 'acustico-suave', 1, '', false, 'leve', 'Gospel acústico, SEM pad. Violão: capo 3 (desenho de Sol). Teclado: transpose −12. BPM com * — conferir subdivisão.'],
+  ['Transformada', 'Eyshila e Cassiane', 2, 71.5, false, 'balada', 1, 'g-warm', false, 'moderado', 'Gospel pentecostal. Tom e subdivisão com * — se a pegada for em 6/8 (12/8), use "Balada 6/8 marcada".'],
+  ['Aclame ao Senhor', 'IBAB e Marsena', 7, 70, false, 'worship-lento', 1, 'g-cine', false, 'moderado', 'Balada congregacional que cresce: comece Suave e use Crescer. BPM estimado (P) — conferir.'],
+  ['Eu Cuido de Ti', 'Canção e Louvor', 10, 71.5, true, 'balada', 1, 'g-warm', false, 'moderado', 'Balada gospel.']
+];
+RETIRO.forEach((r, i) => Object.assign(SONGS_SEED[i], { name: r[0], artist: r[1], key: r[2], bpm: r[3], bpmOk: r[4], style: r[5], intensity: r[6], pad: r[7], snap: r[8], reverb: r[9], notes: r[10] }));
+SONGS_SEED[27].reverb = 'leve';
+const REVERB_ROOM = { leve: 0.08, moderado: 0.18 };
+const SEED_VER = 3;
+const DEF = {
+  seedVer: SEED_VER, deletedSeeds: [],
+  songs: SONGS_SEED, songIdx: 0, songApplied: null, morning: 0,
+  key: 0, mode: 'maior',
+  pad: { model: 'g-warm', fadeIn: 4, fadeOut: 5, xfade: 1.5, tone: 0.72, lowcut: 80, dir: 'nearest', loopXf: 2, maxLen: 60 },
+  drums: { kit: 'acoustic', snap: false, snapLevel: 0.7, style: 'worship-moderado', bpm: 72, intensity: 2, quant: 'bar', rampEvery: '2', humanize: 0.5, room: 0.12, fadeOut: 3, crashAfterFill: true, crashOnResume: true },
+  mix: { pad: 0.8, drums: 0.8, master: 0.85, padMute: false, drumsMute: false, masterMute: false },
+  stopFade: 4,
+  wakeLock: true,
+  latency: 'balanced',
+  categories: ['Soft Pad', 'Warm Pad', 'Ambient Pad', 'Deep Pad', 'Bright Pad', 'Cinematic Pad', 'Ethereal Pad'],
+  userModels: [],
+  genOv: {}
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function deepMerge(base, over) {
+  for (const k of Object.keys(over || {})) {
+    const b = base[k], o = over[k];
+    if (b && o && typeof b === 'object' && typeof o === 'object' && !Array.isArray(b) && !Array.isArray(o)) deepMerge(b, o);
+    else base[k] = o;
+  }
+  return base;
+}
+function loadSettings() {
+  const d = clone(DEF);
+  try { const j = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (j) deepMerge(d, j); } catch (e) { console.warn(e); }
+  // Atualizações do repertório de fábrica: preenche só tons ainda em branco e acrescenta músicas novas,
+  // sem apagar nada que o usuário tenha editado.
+  if ((d.seedVer || 0) < SEED_VER) {
+    for (const seed of SONGS_SEED) {
+      const cur = d.songs.find(s => s.id === seed.id);
+      if (!cur) { if (!(d.deletedSeeds || []).includes(seed.id)) d.songs.push(clone(seed)); }
+      else if (!cur.edited) Object.assign(cur, clone(seed));          // não editada pelo usuário: recebe a versão nova
+      else if (cur.key == null && seed.key != null) cur.key = seed.key; // editada: só preenche o tom em branco
+    }
+    d.seedVer = SEED_VER;
+  }
+  return d;
+}
+let S = loadSettings();
+let saveT = null;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+    catch (e) { toast('Não foi possível salvar as configurações neste aparelho.', 'err'); }
+  }, 250);
+}
+function getPath(p) { return p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), S); }
+function setPath(p, v) { const ks = p.split('.'), last = ks.pop(); const o = ks.reduce((o, k) => o[k], S); o[last] = v; }
+
+/* =========================================================
+   IndexedDB — áudios importados
+   ========================================================= */
+const IDB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      if (!('indexedDB' in window)) return rej(new Error('IndexedDB indisponível neste navegador.'));
+      const r = indexedDB.open('bandaApoio', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('audio');
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error || new Error('Falha ao abrir o armazenamento local.'));
+    });
+  },
+  async tx(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('audio', mode), st = t.objectStore('audio');
+      const req = fn(st);
+      t.oncomplete = () => res(req ? req.result : undefined);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error('Operação cancelada (espaço insuficiente?)'));
+    });
+  },
+  put(id, v) { return this.tx('readwrite', st => st.put(v, id)); },
+  get(id) { return this.tx('readonly', st => st.get(id)); },
+  del(id) { return this.tx('readwrite', st => st.delete(id)); }
+};
+
+/* =========================================================
+   Motor de áudio — grafo principal
+   ========================================================= */
+const A = { ctx: null, ch: {}, voices: new Set(), gen: 0, timers: new Set() };
+function later(fn, ms) { const id = setTimeout(() => { A.timers.delete(id); fn(); }, ms); A.timers.add(id); return id; }
+function cancelLater(id) { if (id != null) { clearTimeout(id); A.timers.delete(id); } }
+const volGain = v => v * v;
+const toneHz = t => 600 * Math.pow(20000 / 600, t);
+
+function fadeParam(param, to, dur, at) {
+  const c = A.ctx, now = c.currentTime;
+  at = Math.max(at || now, now);
+  const from = param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(from, now);
+  dur = Math.max(0.01, dur);
+  const N = Math.max(8, Math.min(256, Math.round(dur * 30)));
+  const curve = new Float32Array(N), rising = to > from;
+  for (let i = 0; i < N; i++) {
+    const x = i / (N - 1);
+    const w = rising ? Math.sin(x * Math.PI / 2) : 1 - Math.cos(x * Math.PI / 2);
+    curve[i] = from + (to - from) * w;
+  }
+  curve[N - 1] = to;
+  try { param.setValueCurveAtTime(curve, at + 0.001, dur); }
+  catch (e) { param.linearRampToValueAtTime(to, at + dur); }
+}
+
+async function unlockAudio() {
+  if (A.ctx) {
+    if (A.ctx.state !== 'running') { try { await A.ctx.resume(); } catch (e) { } }
+    updateStatus(); return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { toast('Este navegador não suporta Web Audio. Use o Google Chrome atualizado.', 'err'); return; }
+  try { A.ctx = new AC({ latencyHint: S.latency }); } catch (e) { A.ctx = new AC(); }
+  const c = A.ctx;
+  A.master = c.createGain(); A.master.gain.value = S.mix.masterMute ? 0 : volGain(S.mix.master);
+  A.kill = c.createGain();
+  A.limiter = c.createDynamicsCompressor();
+  A.limiter.threshold.value = -4; A.limiter.knee.value = 2; A.limiter.ratio.value = 16;
+  A.limiter.attack.value = 0.003; A.limiter.release.value = 0.25;
+  A.out = c.createGain(); A.out.gain.value = 0.95;
+  A.analyser = c.createAnalyser(); A.analyser.fftSize = 1024;
+  A.master.connect(A.kill); A.kill.connect(A.limiter); A.limiter.connect(A.out); A.out.connect(c.destination); A.out.connect(A.analyser);
+
+  const pad = mkChannel('pad');
+  pad.hp = c.createBiquadFilter(); pad.hp.type = 'highpass'; pad.hp.Q.value = 0.5; pad.hp.frequency.value = S.pad.lowcut;
+  pad.lp = c.createBiquadFilter(); pad.lp.type = 'lowpass'; pad.lp.Q.value = 0.3; pad.lp.frequency.value = toneHz(S.pad.tone);
+  pad.hp.connect(pad.lp); pad.lp.connect(pad.vol); pad.input = pad.hp;
+
+  const dr = mkChannel('drums');
+  dr.bus = c.createGain(); dr.bus.connect(dr.vol);
+  dr.roomSend = c.createGain(); dr.roomSend.gain.value = S.drums.room;
+  dr.room = c.createConvolver(); dr.room.buffer = makeIR(c, 1.2, 3.2);
+  dr.bus.connect(dr.roomSend); dr.roomSend.connect(dr.room); dr.room.connect(dr.vol);
+  dr.fxIn = c.createGain(); dr.fx = c.createConvolver(); dr.fx.buffer = makeIR(c, 1.8, 2.6);   // reverb leve do estalo/palma
+  dr.fxIn.connect(dr.fx); dr.fx.connect(dr.vol);
+
+  c.onstatechange = updateStatus;
+  try { await c.resume(); } catch (e) { }
+  initTick();
+  requestWake();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  $('#unlock').classList.add('hidden');
+  updateStatus();
+  buildKit().catch(e => toast('Falha ao preparar a bateria: ' + e.message, 'err'));
+  warmPad();
+}
+function mkChannel(name) {
+  const c = A.ctx, ch = { vol: c.createGain(), mute: c.createGain(), fade: c.createGain() };
+  ch.vol.gain.value = volGain(S.mix[name]);
+  ch.mute.gain.value = S.mix[name + 'Mute'] ? 0 : 1;
+  ch.vol.connect(ch.mute); ch.mute.connect(ch.fade); ch.fade.connect(A.master);
+  A.ch[name] = ch; return ch;
+}
+async function ensureAudio() {
+  if (!A.ctx) await unlockAudio();
+  else if (A.ctx.state !== 'running') { try { await A.ctx.resume(); } catch (e) { } }
+  updateStatus();
+  if (!A.ctx) return false;
+  if (A.ctx.state !== 'running') { toast('O navegador bloqueou o áudio. Toque em "Ativar áudio" no topo.', 'err'); return false; }
+  return true;
+}
+function applyMix(ch) {
+  if (!A.ctx) return;
+  const now = A.ctx.currentTime;
+  if (ch === 'master') { A.master.gain.setTargetAtTime(S.mix.masterMute ? 0 : volGain(S.mix.master), now, 0.05); return; }
+  const c = A.ch[ch]; if (!c) return;
+  c.vol.gain.setTargetAtTime(volGain(S.mix[ch]), now, 0.05);
+  c.mute.gain.setTargetAtTime(S.mix[ch + 'Mute'] ? 0 : 1, now, 0.03);
+}
+function makeIR(c, dur, pow) {
+  const sr = c.sampleRate, len = Math.floor(sr * dur), b = c.createBuffer(2, len, sr), pre = Math.floor(sr * 0.008);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch); let lp = 0;
+    for (let i = pre; i < len; i++) {
+      const t = i / len, x = (Math.random() * 2 - 1) * Math.pow(1 - t, pow), a = 0.85 - 0.7 * t;
+      lp += a * (x - lp); d[i] = lp;
+    }
+  }
+  return b;
+}
+function normalizePeak(buf, target) {
+  let pk = 0;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; } }
+  if (pk > 0) { const g = target / pk; for (let ch = 0; ch < buf.numberOfChannels; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] *= g; } }
+  return buf;
+}
+
+/* =========================================================
+   Relógio do sequenciador (Worker, com fallback)
+   ========================================================= */
+let tickW = null, tickI = null, tickOn = false;
+function initTick() {
+  if (tickW || tickI) return;
+  try {
+    const src = 'let i=null;onmessage=e=>{if(e.data==="on"){if(!i)i=setInterval(()=>postMessage(0),20)}else{clearInterval(i);i=null}}';
+    tickW = new Worker(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
+    tickW.onmessage = tick;
+    tickW.onerror = () => { tickW = null; if (tickOn) { tickOn = false; tickStart(); } };
+  } catch (e) { tickW = null; }
+}
+function tickStart() { tickOn = true; if (tickW) tickW.postMessage('on'); else if (!tickI) tickI = setInterval(tick, 20); tick(); }
+function tickStop() { tickOn = false; if (tickW) tickW.postMessage('off'); if (tickI) { clearInterval(tickI); tickI = null; } }
+
+/* =========================================================
+   PADS — modelos gerados
+   ========================================================= */
+const GEN = [
+  { id: 'g-soft', name: 'Soft Pad', cat: 'Soft Pad', notes: [48, 55, 60, 67], wave: 'triangle', n: 2, det: 5, cut: 1700, q: 0.3, lfoF: 0.06, lfoD: 400, rev: 0.4 },
+  { id: 'g-warm', name: 'Warm Pad', cat: 'Warm Pad', notes: [36, 48, 55, 60, 62], wave: 'sawtooth', n: 3, det: 8, cut: 950, q: 0.7, lfoF: 0.08, lfoD: 320, rev: 0.32 },
+  { id: 'g-ambient', name: 'Ambient Pad', cat: 'Ambient Pad', notes: [48, 55, 62, 67, 74], wave: 'sawtooth', n: 3, det: 10, cut: 1500, q: 0.5, lfoF: 0.05, lfoD: 700, rev: 0.62, air: 0.035 },
+  { id: 'g-deep', name: 'Deep Pad', cat: 'Deep Pad', notes: [36, 43, 48, 55], wave: 'sawtooth', n: 3, det: 7, cut: 650, q: 0.8, lfoF: 0.07, lfoD: 220, rev: 0.3, sub: 0.5 },
+  { id: 'g-bright', name: 'Bright Pad', cat: 'Bright Pad', notes: [48, 55, 60, 67, 72, 74], wave: 'sawtooth', n: 3, det: 12, cut: 3800, q: 0.4, lfoF: 0.09, lfoD: 1000, rev: 0.42 },
+  { id: 'g-cine', name: 'Cinematic Pad', cat: 'Cinematic Pad', notes: [36, 43, 48, 55, 62, 67], wave: 'sawtooth', n: 3, det: 9, cut: 1500, q: 1.1, lfoF: 0.14, lfoD: 1100, rev: 0.5, sub: 0.3 },
+  { id: 'g-ether', name: 'Ethereal Pad', cat: 'Ethereal Pad', notes: [60, 67, 72, 74, 79], wave: 'triangle', n: 2, det: 6, cut: 5000, q: 0.2, lfoF: 0.05, lfoD: 900, rev: 0.75, air: 0.05, shimmer: 1 }
+];
+const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+
+function nz(oc, dur) {
+  const b = oc.createBuffer(1, Math.ceil(dur * oc.sampleRate), oc.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = oc.createBufferSource(); s.buffer = b; return s;
+}
+function flt(oc, type, f, q = 0.7, gain = 0) { const b = oc.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (gain) b.gain.value = gain; return b; }
+function osc(oc, type, f) { const o = oc.createOscillator(); o.type = type; o.frequency.value = f; return o; }
+function gn(oc, v) { const g = oc.createGain(); g.gain.value = v; return g; }
+function eg(oc, peak, attack, tau, t0 = 0) { const g = oc.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + attack); g.gain.setTargetAtTime(0, t0 + attack, tau); return g; }
+function chain(...n) { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; }
+function panner(oc, v) { if (!oc.createStereoPanner) return gn(oc, 1); const p = oc.createStereoPanner(); p.pan.value = clamp(v, -1, 1); return p; }
+
+async function renderGenPad(m) {
+  // 22,05 kHz basta para pad (filtrado abaixo de ~5 kHz) e corta o custo de render pela metade.
+  const sr = 22050, pre = 2.5, total = 15.5, dur = total - pre;
+  const oc = new OfflineAudioContext(2, Math.ceil(total * sr), sr);
+  const filt = flt(oc, 'lowpass', m.cut, m.q);
+  const lfo = osc(oc, 'sine', m.lfoF), lg = gn(oc, m.lfoD); lfo.connect(lg); lg.connect(filt.frequency); lfo.start(0);
+  const dry = gn(oc, 1 - m.rev * 0.5), wet = gn(oc, m.rev), conv = oc.createConvolver();
+  conv.buffer = makeIR(oc, 3.2, 2.2);
+  filt.connect(dry); dry.connect(oc.destination); filt.connect(conv); conv.connect(wet); wet.connect(oc.destination);
+  const amps = [0.11, 0.07, 0.13].map((f, i) => {
+    const g = gn(oc, 1), l = osc(oc, 'sine', f), d = gn(oc, 0.22);
+    l.connect(d); d.connect(g.gain); l.start(i * 0.7); g.connect(filt); return g;
+  });
+  const dets = m.n === 3 ? [-1, 0, 1] : [-0.5, 0.5];
+  m.notes.forEach((note, ni) => {
+    let vg = 0.24 / Math.sqrt(m.notes.length);
+    if (note >= 72) vg *= 0.6; if (note <= 40) vg *= 0.85;
+    dets.forEach((d, di) => {
+      const o = osc(oc, m.wave, mtof(note));
+      o.detune.value = d * m.det * 2 + (Math.random() - 0.5) * 3;
+      chain(o, gn(oc, vg / dets.length * 1.6), panner(oc, d * 0.7 + (ni % 2 ? 0.15 : -0.15)), amps[(ni + di) % 3]);
+      o.start(0);
+    });
+    if (m.shimmer && note >= 67) {
+      const o = osc(oc, 'sine', mtof(note + 12)); chain(o, gn(oc, vg * 0.25), panner(oc, ni % 2 ? 0.5 : -0.5), amps[ni % 3]); o.start(0);
+    }
+  });
+  if (m.sub) { const o = osc(oc, 'sine', mtof(36)); chain(o, gn(oc, m.sub * 0.22), dry); o.start(0); }
+  if (m.air) {
+    const n = nz(oc, total), bp = flt(oc, 'bandpass', 6500, 0.6), g = gn(oc, m.air);
+    const l = osc(oc, 'sine', 0.09), ld = gn(oc, m.air * 0.5); l.connect(ld); ld.connect(g.gain); l.start(0);
+    n.connect(bp); bp.connect(g); g.connect(dry); g.connect(conv); n.start(0);
+  }
+  const out = await oc.startRendering();
+  const L = Math.floor(dur * sr), off = Math.floor(pre * sr), buf = A.ctx.createBuffer(2, L, sr);
+  for (let ch = 0; ch < 2; ch++) buf.getChannelData(ch).set(out.getChannelData(ch).subarray(off, off + L));
+  normalizePeak(buf, 0.8);
+  return bakeLoop(buf, 3);
+}
+
+/* Loop com crossfade "embutido": o final do áudio é misturado ao início,
+   e o buffer resultante toca em loop nativo — sem emendas e sem depender de timers. */
+function bakeLoop(buf, xf) {
+  const sr = buf.sampleRate, L = buf.length;
+  const X = Math.floor(Math.min(xf, buf.duration * 0.25) * sr);
+  if (X < 64) return buf;
+  const N = L - X, out = A.ctx.createBuffer(buf.numberOfChannels, N, sr);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const inp = buf.getChannelData(ch), o = out.getChannelData(ch);
+    o.set(inp.subarray(0, N));
+    for (let i = 0; i < X; i++) { const t = i / X; o[i] = inp[i] * Math.sin(t * Math.PI / 2) + inp[N + i] * Math.cos(t * Math.PI / 2); }
+  }
+  return out;
+}
+function trimAndCrop(buf, maxLen) {
+  const sr = buf.sampleRate, d0 = buf.getChannelData(0), th = 0.002;
+  let a = 0, b = d0.length - 1;
+  while (a < b && Math.abs(d0[a]) < th) a++;
+  while (b > a && Math.abs(d0[b]) < th) b--;
+  let len = b - a + 1; const max = Math.floor(maxLen * sr), cropped = len > max;
+  if (cropped) len = max;
+  if (a === 0 && len === buf.length) return { buf, cropped };
+  const out = A.ctx.createBuffer(buf.numberOfChannels, len, sr);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) out.getChannelData(ch).set(buf.getChannelData(ch).subarray(a, a + len));
+  return { buf: out, cropped };
+}
+function calcNorm(buf) {
+  const d = buf.getChannelData(0); let s = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) { s += d[i] * d[i]; n++; }
+  const rms = Math.sqrt(s / Math.max(1, n));
+  return rms > 0 ? clamp(0.1 / rms, 0.05, 3) : 1;
+}
+function decode(ab) {
+  return new Promise((res, rej) => {
+    const p = A.ctx.decodeAudioData(ab, res, e => rej(e || new Error('formato não suportado')));
+    if (p && p.catch) p.catch(rej);
+  });
+}
+
+/* =========================================================
+   PADS — reprodução, transposição e transições
+   ========================================================= */
+const Pad = { layers: [], token: 0, cache: new Map(), loading: new Map(), playing: false, stopping: false, busy: false };
+
+function allModels() {
+  const gen = GEN.map(g => { const o = S.genOv[g.id] || {}; return { ...g, type: 'gen', name: o.name || g.name, cat: o.cat !== undefined ? o.cat : g.cat, quality: 'neutro' }; });
+  const user = S.userModels.map(m => ({ ...m, type: 'file' }));
+  const all = gen.concat(user);
+  const ci = c => { const i = S.categories.indexOf(c); return i < 0 ? 999 : i; };
+  return all.sort((a, b) => ci(a.cat) - ci(b.cat) || (a.type === b.type ? 0 : a.type === 'gen' ? -1 : 1));
+}
+function getModel(id) { const all = allModels(); return all.find(m => m.id === id) || all[0]; }
+function shiftFor(origin, target) {
+  const d = ((target - origin) % 12 + 12) % 12;
+  if (S.pad.dir === 'up') return d;
+  if (S.pad.dir === 'down') return d === 0 ? 0 : d - 12;
+  return d >= 6 ? d - 12 : d;
+}
+function pickFile(model, key) {
+  let best = null, bestAbs = 99;
+  for (const f of model.files || []) { const s = Math.abs(shiftFor(f.key, key)); if (s < bestAbs) { bestAbs = s; best = f; } }
+  return best;
+}
+async function loadUserPad(blobId) {
+  const rec = await IDB.get(blobId);
+  if (!rec || !rec.blob) throw new Error('arquivo não encontrado no armazenamento local — importe o áudio novamente');
+  const ab = await rec.blob.arrayBuffer();
+  let buf;
+  try { buf = await decode(ab); } catch (e) { throw new Error('não foi possível decodificar o áudio (tente MP3 ou WAV)'); }
+  const r = trimAndCrop(buf, S.pad.maxLen);
+  if (r.cropped) toast('Arquivo longo: usando os primeiros ' + S.pad.maxLen + ' s para economizar memória.');
+  return bakeLoop(r.buf, S.pad.loopXf);
+}
+async function padSource(model, key) {
+  let origin = 0, cacheKey;
+  if (model.type === 'gen') cacheKey = model.id;
+  else {
+    const f = pickFile(model, key);
+    if (!f) throw new Error('este modelo não tem arquivo de áudio');
+    origin = f.key; cacheKey = f.blobId;
+  }
+  let entry = Pad.cache.get(cacheKey);
+  if (entry) { Pad.cache.delete(cacheKey); Pad.cache.set(cacheKey, entry); }
+  else {
+    let p = Pad.loading.get(cacheKey);
+    if (!p) {
+      p = (async () => {
+        const buf = model.type === 'gen' ? await renderGenPad(model) : await loadUserPad(cacheKey);
+        const e = { buf, norm: calcNorm(buf) };
+        Pad.cache.set(cacheKey, e); trimCache(cacheKey); return e;
+      })();
+      Pad.loading.set(cacheKey, p);
+      p.then(() => Pad.loading.delete(cacheKey), () => Pad.loading.delete(cacheKey));
+    }
+    entry = await p;
+  }
+  const shift = shiftFor(origin, key);
+  return { buf: entry.buf, norm: entry.norm, rate: Math.pow(2, shift / 12), shift, cacheKey };
+}
+function trimCache(keep) {
+  const inUse = new Set(Pad.layers.map(l => l.cacheKey)); inUse.add(keep);
+  while (Pad.cache.size > 3) {
+    const k = Array.from(Pad.cache.keys()).find(k => !inUse.has(k));
+    if (k === undefined) break;
+    Pad.cache.delete(k);
+  }
+}
+function warmPad() {
+  if (!A.ctx) return;
+  const m = getModel(S.pad.model);
+  padSource(m, S.key).catch(() => { });
+}
+
+async function padPlay() {
+  const gen = A.gen, token = ++Pad.token;   // capturado ANTES de qualquer espera: PARAR AGORA cancela este pedido
+  if (!await ensureAudio()) return;
+  if (token !== Pad.token || gen !== A.gen) return;
+  const model = getModel(S.pad.model), key = S.key;
+  Pad.busy = true; renderLive();
+  let src;
+  try { src = await padSource(model, key); }
+  catch (e) { if (token === Pad.token) { Pad.busy = false; renderLive(); toast('Erro ao preparar o pad: ' + e.message, 'err'); } return; }
+  if (token !== Pad.token || gen !== A.gen) return;
+  Pad.busy = false;
+  const c = A.ctx, t0 = c.currentTime + 0.03;
+  const live = Pad.layers.filter(l => !l.dying);
+  const transition = Pad.playing && !Pad.stopping && live.length > 0;
+  const prev = live[live.length - 1];
+  let offset = 0;
+  if (prev && prev.cacheKey === src.cacheKey) offset = (prev.offset + (t0 - prev.start) * prev.rate) % src.buf.duration;
+  const s = c.createBufferSource(); s.buffer = src.buf; s.loop = true; s.playbackRate.value = src.rate;
+  const g = c.createGain(); g.gain.value = 0;
+  s.connect(g); g.connect(A.ch.pad.input);
+  s.start(t0, offset);
+  fadeParam(g.gain, src.norm, transition ? S.pad.xfade : S.pad.fadeIn, t0);
+  for (const L of live) fadeOutLayer(L, transition ? Math.max(0.3, S.pad.xfade * 0.75) : 0.4);
+  const layer = { src: s, gain: g, start: t0, offset, rate: src.rate, cacheKey: src.cacheKey, dying: false };
+  s.onended = () => removeLayer(layer);
+  Pad.layers.push(layer);
+  while (Pad.layers.length > 4) { const old = Pad.layers[0]; fadeOutLayer(old, 0.03, true); Pad.layers.shift(); }
+  Pad.playing = true; Pad.stopping = false;
+  renderLive();
+}
+function fadeOutLayer(L, dur, force) {
+  if (L.dying && !force) return;
+  L.dying = true;
+  const now = A.ctx.currentTime;
+  fadeParam(L.gain.gain, 0, dur);
+  try { L.src.stop(now + dur + 0.05); } catch (e) { }
+}
+function removeLayer(L) {
+  try { L.gain.disconnect(); } catch (e) { }
+  Pad.layers = Pad.layers.filter(x => x !== L);
+  if (!Pad.layers.length) { Pad.playing = false; Pad.stopping = false; renderLive(); }
+}
+function padStop(dur) {
+  Pad.token++; Pad.busy = false;
+  if (!Pad.layers.length) { Pad.playing = false; renderLive(); return; }
+  Pad.stopping = true;
+  for (const L of Pad.layers) fadeOutLayer(L, dur, true);
+  renderLive();
+}
+function padKill() {
+  Pad.token++; Pad.busy = false;
+  if (!A.ctx) return;
+  const now = A.ctx.currentTime;
+  for (const L of Pad.layers) {
+    try { const p = L.gain.gain; p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(0, now + 0.015); L.src.stop(now + 0.025); } catch (e) { }
+  }
+  Pad.layers = []; Pad.playing = false; Pad.stopping = false;
+  renderLive();
+}
+function padIsOn() { return Pad.playing && !Pad.stopping; }
+function setKey(k) {
+  S.key = k; save(); renderLive();
+  if (padIsOn()) padPlay(); else warmPad();
+}
+function setPadModel(id) {
+  S.pad.model = id; save(); renderLive(); renderPadList();
+  if (padIsOn()) padPlay(); else warmPad();
+}
+function stepModel(d) {
+  const all = allModels(), i = all.findIndex(m => m.id === S.pad.model);
+  setPadModel(all[(i + d + all.length) % all.length].id);
+}
+
+/* =========================================================
+   BATERIA — kit sintetizado (renderizado uma vez em buffers)
+   ========================================================= */
+/* Níveis/pan por peça. "lv" = nível com samples acústicos; "level" = nível do kit sintetizado (reserva). */
+const KIT_DEF = {
+  k: { level: 1.0, lv: 1.0, pan: 0, n: 3 }, s: { level: 0.78, lv: 0.85, pan: 0.03, n: 4 }, x: { level: 0.55, lv: 0.7, pan: 0.03, n: 3 },
+  h: { level: 0.3, lv: 0.5, pan: -0.25, n: 4 }, o: { level: 0.28, lv: 0.45, pan: -0.25, n: 2 }, p: { level: 0.22, lv: 0.45, pan: -0.25, n: 2 },
+  d: { level: 0.3, lv: 0.45, pan: 0.3, n: 2 }, c: { level: 0.42, lv: 0.55, pan: -0.3, n: 2 },
+  t1: { level: 0.62, lv: 0.8, pan: -0.18, n: 2 }, t2: { level: 0.62, lv: 0.8, pan: 0.05, n: 2 }, t3: { level: 0.7, lv: 0.85, pan: 0.3, n: 2 },
+  sh: { level: 0.3, lv: 0.4, pan: 0.4, n: 3 }, tb: { level: 0.3, lv: 0.42, pan: -0.4, n: 3 },
+  sn: { level: 0.55, lv: 0.55, pan: 0.12, n: 4, fx: 0.5, synthOnly: true }, cl: { level: 0.5, lv: 0.5, pan: -0.08, n: 3, fx: 0.45, synthOnly: true }
+};
+const SNAP_POS = { '4/4': [4, 12], '6/8': [6], '3/4': [4, 8] };
+const ACOUSTIC_DIR = 'drums/acoustic/';
+const Kit = { ready: false, building: null, p: {}, type: null };
+function satCurve(k) { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; }
+function metal(oc, base, dur) {
+  const sum = gn(oc, 1 / 6);
+  for (const r of [2, 3, 4.16, 5.43, 6.79, 8.21]) { const o = osc(oc, 'square', base * r); o.connect(sum); o.start(0); o.stop(dur); }
+  return sum;
+}
+const DRUM_SYNTH = {
+  k: { len: 0.8, f(oc, out, v) {
+    const sh = oc.createWaveShaper(); sh.curve = satCurve(2); const post = gn(oc, 0.8); sh.connect(post); post.connect(out);
+    const o = osc(oc, 'sine', 150 * v); o.frequency.setValueAtTime(150 * v, 0); o.frequency.exponentialRampToValueAtTime(60 * v, 0.04); o.frequency.exponentialRampToValueAtTime(47 * v, 0.3);
+    chain(o, eg(oc, 1, 0.002, 0.11), sh); o.start(0);
+    const o2 = osc(oc, 'sine', 56 * v); chain(o2, eg(oc, 0.4, 0.01, 0.2), sh); o2.start(0);
+    const kn = osc(oc, 'triangle', 190 * v); chain(kn, eg(oc, 0.18, 0.001, 0.015), sh); kn.start(0);
+    const n = nz(oc, 0.05); chain(n, flt(oc, 'highpass', 1500), flt(oc, 'lowpass', 6000), eg(oc, 0.5, 0.0005, 0.005), post); n.start(0);
+  } },
+  s: { len: 0.6, f(oc, out, v) {
+    const t1 = osc(oc, 'triangle', 205 * v); t1.frequency.setValueAtTime(205 * v, 0); t1.frequency.exponentialRampToValueAtTime(180 * v, 0.04);
+    chain(t1, eg(oc, 0.55, 0.001, 0.05), out); t1.start(0);
+    const t2 = osc(oc, 'sine', 335 * v); chain(t2, eg(oc, 0.3, 0.001, 0.03), out); t2.start(0);
+    const n = nz(oc, 0.6), lp = chain(n, flt(oc, 'highpass', 1400 * v, 0.7), flt(oc, 'peaking', 5000, 1, 5), flt(oc, 'lowpass', 11000, 0.5));
+    chain(lp, eg(oc, 0.8, 0.001, 0.07), out); chain(lp, eg(oc, 0.22, 0.001, 0.2), out); n.start(0);
+    const c = nz(oc, 0.03); chain(c, flt(oc, 'bandpass', 3200, 1.5), eg(oc, 0.5, 0.0003, 0.004), out); c.start(0);
+  } },
+  x: { len: 0.2, f(oc, out, v) {
+    const o = osc(oc, 'triangle', 540 * v); o.frequency.setValueAtTime(540 * v, 0); o.frequency.exponentialRampToValueAtTime(470 * v, 0.02);
+    chain(o, eg(oc, 0.5, 0.0005, 0.012), out); o.start(0);
+    const n = nz(oc, 0.15); chain(n, flt(oc, 'bandpass', 2000 * v, 2.5), eg(oc, 0.9, 0.0003, 0.012), out); n.start(0);
+    const n2 = nz(oc, 0.15); chain(n2, flt(oc, 'bandpass', 850, 3), eg(oc, 0.5, 0.0005, 0.025), out); n2.start(0);
+  } },
+  h: { len: 0.25, f(oc, out, v) { hat(oc, out, v, 0.02, 0.25); } },
+  o: { len: 1.4, f(oc, out, v) { hat(oc, out, v, 0.24, 1.4); } },
+  d: { len: 2.6, f(oc, out, v) {
+    chain(metal(oc, 52 * v, 2.6), flt(oc, 'bandpass', 5000, 0.5), flt(oc, 'highpass', 2500), eg(oc, 0.7, 0.001, 0.55), out);
+    const n = nz(oc, 2.6); chain(n, flt(oc, 'highpass', 6000), eg(oc, 0.15, 0.001, 0.4), out); n.start(0);
+    const p1 = osc(oc, 'sine', 3150 * v); chain(p1, eg(oc, 0.12, 0.001, 0.25), out); p1.start(0);
+    const p2 = osc(oc, 'sine', 4870 * v); chain(p2, eg(oc, 0.06, 0.001, 0.18), out); p2.start(0);
+  } },
+  c: { len: 3.8, f(oc, out, v) {
+    const n = nz(oc, 3.8), lp = flt(oc, 'lowpass', 14000, 0.5);
+    lp.frequency.setValueAtTime(14000, 0); lp.frequency.exponentialRampToValueAtTime(6000, 2.5);
+    chain(n, flt(oc, 'highpass', 3200), lp, eg(oc, 1, 0.003, 0.85), out); n.start(0);
+    chain(metal(oc, 61 * v, 3.8), flt(oc, 'highpass', 4000), eg(oc, 0.5, 0.002, 0.6), out);
+  } },
+  t1: { len: 1, f(oc, out, v) { tom(oc, out, 210 * v); } },
+  t2: { len: 1, f(oc, out, v) { tom(oc, out, 155 * v); } },
+  t3: { len: 1.2, f(oc, out, v) { tom(oc, out, 105 * v); } },
+  p: { len: 0.2, f(oc, out, v) { hat(oc, out, v * 0.9, 0.012, 0.2); } },
+  sn: { len: 0.18, f(oc, out, v) {   // estalo de dedos: transiente curto + ressonância da mão
+    const n = nz(oc, 0.18); chain(n, flt(oc, 'bandpass', 2300 * v, 1.6), eg(oc, 1, 0.0004, 0.011), out); n.start(0);
+    const n2 = nz(oc, 0.1); chain(n2, flt(oc, 'highpass', 4500), eg(oc, 0.5, 0.0002, 0.004), out); n2.start(0);
+    const n3 = nz(oc, 0.18); chain(n3, flt(oc, 'bandpass', 950 * v, 2.5), eg(oc, 0.35, 0.0006, 0.02), out); n3.start(0);
+  } },
+  cl: { len: 0.35, f(oc, out, v) {   // palma: várias mãos levemente defasadas + cauda
+    const bp = flt(oc, 'bandpass', 1250 * v, 0.9), hp = flt(oc, 'highpass', 600); bp.connect(hp); hp.connect(out);
+    [0, 0.009, 0.019, 0.031].forEach((t, i) => { const n = nz(oc, 0.35); chain(n, eg(oc, i === 3 ? 1 : 0.7, 0.0005, i === 3 ? 0.055 : 0.006, t), bp); n.start(0); });
+  } },
+  sh: { len: 0.2, f(oc, out, v) { const n = nz(oc, 0.2); chain(n, flt(oc, 'bandpass', 5500 * v, 1.2), eg(oc, 0.8, 0.012, 0.035), out); n.start(0); } },
+  tb: { len: 0.5, f(oc, out, v) { chain(metal(oc, 95 * v, 0.5), flt(oc, 'highpass', 6000), eg(oc, 0.6, 0.004, 0.09), out); const n = nz(oc, 0.5); chain(n, flt(oc, 'highpass', 7000), eg(oc, 0.4, 0.004, 0.07), out); n.start(0); } }
+};
+function hat(oc, out, v, tau, len) {
+  const mix = gn(oc, 1);
+  chain(metal(oc, 40 * v, len), gn(oc, 0.6), mix);
+  const n = nz(oc, len); chain(n, gn(oc, 0.5), mix); n.start(0);
+  chain(mix, flt(oc, 'bandpass', 10000, 0.8), flt(oc, 'highpass', 7000, 0.7), eg(oc, 1, 0.0005, tau), out);
+}
+function tom(oc, out, f) {
+  const o = osc(oc, 'sine', f); o.frequency.setValueAtTime(f * 1.45, 0); o.frequency.exponentialRampToValueAtTime(f, 0.07);
+  chain(o, eg(oc, 1, 0.001, 0.08 + 30 / f), out); o.start(0);
+  const o2 = osc(oc, 'triangle', f * 1.5); o2.frequency.setValueAtTime(f * 2, 0); o2.frequency.exponentialRampToValueAtTime(f * 1.5, 0.05);
+  chain(o2, eg(oc, 0.25, 0.001, 0.05), out); o2.start(0);
+  const n = nz(oc, 0.1); chain(n, flt(oc, 'lowpass', 3000), eg(oc, 0.35, 0.0005, 0.012), out); n.start(0);
+}
+function makePanOut(def) {
+  const pn = A.ctx.createStereoPanner ? A.ctx.createStereoPanner() : A.ctx.createGain();
+  if (pn.pan) pn.pan.value = def.pan;
+  pn.connect(A.ch.drums.bus);
+  if (def.fx) { const s = A.ctx.createGain(); s.gain.value = def.fx; pn.connect(s); s.connect(A.ch.drums.fxIn); }
+  return pn;
+}
+async function loadAcousticKit() {
+  const r = await fetch(ACOUSTIC_DIR + 'kit.json');
+  if (!r.ok) throw new Error('kit.json não encontrado');
+  const meta = await r.json(), p = {};
+  const jobs = [];
+  for (const [name, info] of Object.entries(meta.pieces)) {
+    const def = KIT_DEF[name]; if (!def) continue;
+    const layers = info.layers.map(() => []);
+    info.layers.forEach((files, li) => files.forEach(f => jobs.push((async () => {
+      const res = await fetch(ACOUSTIC_DIR + f);
+      if (!res.ok) throw new Error('faltando ' + f);
+      layers[li].push(await decode(await res.arrayBuffer()));
+    })())));
+    p[name] = { layers, level: def.lv, out: makePanOut(def) };
+  }
+  await Promise.all(jobs);
+  p.t2 = { layers: p.t1.layers, level: KIT_DEF.t2.lv, out: makePanOut(KIT_DEF.t2), rate: 0.84 };
+  Object.assign(p, await synthKit(Object.keys(KIT_DEF).filter(n => KIT_DEF[n].synthOnly)));
+  return p;
+}
+async function synthKit(only) {
+  const sr = A.ctx.sampleRate, p = {};
+  for (const [name, def] of Object.entries(KIT_DEF)) {
+    if (only && !only.includes(name)) continue;
+    const syn = DRUM_SYNTH[name], vars = [];
+    for (let i = 0; i < def.n; i++) {
+      const oc = new OfflineAudioContext(1, Math.ceil(syn.len * sr), sr);
+      syn.f(oc, oc.destination, 1 + (Math.random() - 0.5) * 0.03);
+      vars.push(normalizePeak(await oc.startRendering(), 0.9));
+    }
+    p[name] = { layers: [vars], level: def.level, out: makePanOut(def), synth: true };
+  }
+  return p;
+}
+function buildKit() {
+  if (Kit.ready) return Promise.resolve();
+  if (Kit.building) return Kit.building;
+  Kit.building = (async () => {
+    let p = null, type = 'synth';
+    if (S.drums.kit === 'acoustic') {
+      try { p = await loadAcousticKit(); type = 'acoustic'; }
+      catch (e) {
+        toast('Não consegui carregar a bateria acústica (' + e.message + '). Usando a bateria sintetizada. Abra o app pelo endereço http/https para usar os samples.', 'err');
+      }
+    }
+    if (!p) p = await synthKit();
+    for (const old of Object.values(Kit.p)) { try { old.out.disconnect(); } catch (e) { } }
+    Kit.p = p; Kit.type = type; Kit.ready = true; Kit.building = null;
+    renderLive();
+  })();
+  Kit.building.catch(() => { Kit.building = null; renderLive(); });
+  renderLive();
+  return Kit.building;
+}
+function rebuildKit() {
+  if (!A.ctx) return;
+  Kit.ready = false;   // o kit antigo continua tocando até o novo estar pronto
+  const keep = Kit.p;
+  Kit.building = null;
+  Kit.p = keep;
+  buildKit().then(() => toast(Kit.type === 'acoustic' ? 'Bateria acústica carregada.' : 'Bateria sintetizada ativa.')).catch(() => { });
+}
+function playDrum(inst, time, vel) {
+  const p = Kit.p[inst]; if (!p) return;
+  const c = A.ctx, hum = S.drums.humanize;
+  let t = time;
+  if (!(inst === 'k' || inst === 'c')) t += (Math.random() - 0.5) * 0.01 * hum;
+  t = Math.max(t, c.currentTime + 0.002);
+  const nL = p.layers.length;
+  let li = Math.round((vel - 1) / 8 * (nL - 1));
+  if (nL > 3 && hum > 0 && Math.random() < 0.35 * hum) li += Math.random() < 0.5 ? -1 : 1;
+  const layer = p.layers[clamp(li, 0, nL - 1)];
+  const src = c.createBufferSource(); src.buffer = layer[(Math.random() * layer.length) | 0];
+  src.playbackRate.value = (p.rate || 1) * (1 + (Math.random() - 0.5) * (p.synth ? 0.012 : 0.006) * hum);
+  const dyn = nL > 1 ? 0.55 + 0.45 * (vel / 9) : Math.pow(vel / 9, 1.4);
+  let amp = p.level * (p.synth ? Math.pow(vel / 9, 1.6) : dyn) * (1 + (Math.random() - 0.5) * 0.14 * hum);
+  if (inst === 'sn' || inst === 'cl') amp *= S.drums.snapLevel / 0.7;
+  const g = c.createGain(); g.gain.value = amp;
+  src.connect(g); g.connect(p.out);
+  src.start(t);
+  const voice = { src, g };
+  A.voices.add(voice);
+  src.onended = () => { A.voices.delete(voice); try { g.disconnect(); } catch (e) { } };
+  if (inst === 'o') Seq.openHat = { g, t, amp };
+  else if ((inst === 'h' || inst === 'p') && Seq.openHat && Seq.openHat.t < t) {
+    const oh = Seq.openHat; Seq.openHat = null;
+    try { oh.g.gain.setValueAtTime(oh.amp, t); oh.g.gain.linearRampToValueAtTime(0.0001, t + 0.05); } catch (e) { }
+  }
+}
+function killVoices(r = 0.012) {
+  if (!A.ctx) return;
+  const now = A.ctx.currentTime;
+  for (const v of A.voices) {
+    try { const p = v.g.gain; p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(0, now + r); v.src.stop(now + r + 0.005); } catch (e) { }
+  }
+  A.voices.clear(); Seq.openHat = null;
+}
+
+/* =========================================================
+   BATERIA — estilos (padrões por intensidade)
+   Cada caractere é um passo da grade; '.' = nada, 1–9 = força.
+   k bumbo · s caixa · x cross-stick · h chimbal fechado · o chimbal aberto
+   p chimbal no pedal · d prato de condução · c prato de ataque · t1/t2/t3 tons (agudo/médio/surdo)
+   sh shaker · tb pandeirola
+   ========================================================= */
+/*STYLES-BEGIN*/
+const D32 = v => v + '.'.repeat(31), D24 = v => v + '.'.repeat(23);
+const STYLES = [
+  { id: 'worship-lento', name: 'Worship lento', sig: '4/4', steps: 16, spb: 4, range: [56, 76], desc: 'Meia-marcação: caixa só no 3º tempo. Adoração e momentos íntimos.', levels: {
+    1: { k: '9...............', x: '........6.......', p: '....5.......5...' },
+    2: { k: '9.........5.....', s: '........7.......', h: '5.3.5.3.5.3.5.3.' },
+    3: { k: '9.....4...6.....', s: '........8.......', h: '6.4.6.4.6.4.6...', o: '..............5.' },
+    4: { k: '9.....5...7...4.', s: '........9.......', d: '7.5.7.5.7.5.7.5.', c: D32('8') } } },
+  { id: 'worship-moderado', name: 'Worship moderado', sig: '4/4', steps: 16, spb: 4, range: [66, 92], desc: 'Caixa no 2 e 4, bumbo discreto. O “padrão” do worship.', levels: {
+    1: { k: '9.......9.......', x: '....6.......6...', h: '4.3.4.3.4.3.4.3.' },
+    2: { k: '9.......9.4.....', s: '....7.......7...', h: '6.3.6.3.6.3.6.3.' },
+    3: { k: '9.....5.9.5.....', s: '....8.......8...', h: '7.4.7.4.7.4.7...', o: '..............6.' },
+    4: { k: '9.....6.9.6...4.', s: '....9.......9...', d: '8.5.8.5.8.5.8.5.', c: D32('8') } } },
+  { id: 'worship-intenso', name: 'Worship intenso', sig: '4/4', steps: 16, spb: 4, range: [78, 132], desc: 'Bumbo nos quatro tempos, chimbal aberto no clímax.', levels: {
+    1: { k: '8...6...8...6...', x: '....6.......6...', h: '5.3.5.3.5.3.5.3.' },
+    2: { k: '9...7...9...7...', s: '....8.......8...', h: '6.4.6.4.6.4.6.4.' },
+    3: { k: '9...8...9...8...', s: '....9.......9...', h: '7.4.7.4.7.4.7...', o: '..............7.' },
+    4: { k: '9...9...9...9...', s: '....9.......9...', h: '6...6...6...6...', o: '..6...6...6...6.', tb: '....6.......6...', c: D32('8') } } },
+  { id: 'balada', name: 'Balada', sig: '4/4', steps: 16, spb: 4, range: [60, 84], desc: 'Balada pop: bumbo esparso, caixa no 2 e 4.', levels: {
+    1: { k: '9.........4.....', x: '....6.......6...', h: '4.2.4.2.4.2.4.2.' },
+    2: { k: '9.........6.....', s: '....7.......7...', h: '5.3.5.3.5.3.5.3.' },
+    3: { k: '9.....4...7.....', s: '....8.......8...', h: '6.4.6.4.6.4.6...', o: '..............5.' },
+    4: { k: '9.....5...8.....', s: '....9.......9...', d: '7.5.7.5.7.5.7.5.', c: D32('8') } } },
+  { id: 'pop-worship', name: 'Pop worship', sig: '4/4', steps: 16, spb: 4, range: [88, 124], desc: 'Bumbo sincopado, mais groove.', levels: {
+    1: { k: '9..4..4.9.......', x: '....6.......6...', h: '5.3.5.3.5.3.5.3.' },
+    2: { k: '9..5..5.9..4....', s: '....7.......7...', h: '6.3.6.3.6.3.6.3.', sh: '4232423242324232' },
+    3: { k: '9..6..6.9..5..4.', s: '....8.......8..3', h: '7.4.7.4.7.4.7.4.' },
+    4: { k: '9..7..7.9..6..5.', s: '....9.......9...', h: '7...7...7...7...', o: '..5...5...5...5.', c: D32('8') } } },
+  { id: 'louvor-animado', name: 'Louvor animado', sig: '4/4', steps: 16, spb: 4, range: [108, 160], desc: 'Celebração: pulsação constante, chimbal no contratempo.', levels: {
+    1: { k: '8.......8.......', x: '....6.......6...', h: '..5...5...5...5.' },
+    2: { k: '9.......9.......', s: '....8.......8...', h: '5.4.5.4.5.4.5.4.' },
+    3: { k: '9...6...9...6...', s: '....9.......9...', h: '6.5.6.5.6.5.6.5.', tb: '....6.......6...' },
+    4: { k: '9...8...9...8...', s: '....9.......9...', h: '6...6...6...6...', o: '..6...6...6...6.', tb: '5.3.6.3.5.3.6.3.', c: D32('8') } } },
+  { id: 'acustico-suave', name: 'Batida acústica suave', sig: '4/4', steps: 16, spb: 4, range: [60, 110], desc: 'Cross-stick, shaker e bumbo leve. Acompanha bem violão.', levels: {
+    1: { k: '7.......7.......', x: '....5.......5...', sh: '3.2.3.2.3.2.3.2.' },
+    2: { k: '8.......8.4.....', x: '....6.......6...', sh: '4232423242324232' },
+    3: { k: '8.....4.8.4.....', x: '....7.......7...', h: '4.3.4.3.4.3.4.3.', sh: '5242524252425242' },
+    4: { k: '9.....5.9.5.....', s: '....7.......7...', h: '6.3.6.3.6.3.6...', o: '..............4.', tb: '....5.......5...' } } },
+  { id: 'acustico-pandeirola', name: 'Acústico com pandeirola', sig: '4/4', steps: 16, spb: 4, range: [70, 124], desc: 'Pandeirola no 2 e 4, clima de roda de louvor e retiro.', levels: {
+    1: { k: '7.......7.......', tb: '....5.......5...' },
+    2: { k: '8.....4.8.......', x: '....6.......6...', tb: '....6.......6...', sh: '3.2.3.2.3.2.3.2.' },
+    3: { k: '8.....5.8.4.....', s: '....7.......7...', h: '5.3.5.3.5.3.5.3.', tb: '....7.......7...' },
+    4: { k: '9.....6.9.5.....', s: '....8.......8...', h: '6.4.6.4.6.4.6.4.', tb: '5.3.7.3.5.3.7.3.', c: D32('7') } } },
+  { id: 'tons-worship', name: 'Groove de tons', sig: '4/4', steps: 16, spb: 4, range: [64, 96], desc: 'Surdo conduzindo (estilo worship moderno), sem chimbal. Ótimo para pontes.', levels: {
+    1: { k: '7.......7.......', t3: '6.....4...5.....' },
+    2: { k: '8.......8.......', t3: '7..4..5.7..4..5.', x: '........6.......' },
+    3: { k: '9.......9.......', t3: '8..5..6.8..5..6.', s: '....7.......7...' },
+    4: { k: '9.......9.......', t3: '8..6..7.8..6..7.', s: '....9.......9...', o: '..5...5...5...5.', c: D32('8') } } },
+  { id: 'so-estalo', name: 'Só estalo (sem bateria)', sig: '4/4', steps: 16, spb: 4, range: [56, 110], desc: 'Estalo de dedos no 2 e 4 com reverb leve. Sobe para palmas, bumbo e shaker nos níveis maiores.', levels: {
+    1: { sn: '....7.......7...' },
+    2: { sn: '....7.......7...', k: '6.......6.......' },
+    3: { sn: '....8.......8...', k: '7.......7.4.....', sh: '3.2.3.2.3.2.3.2.' },
+    4: { cl: '....8.......8...', sn: '....6.......6...', k: '8.....4.8.4.....', sh: '4232423242324232' } } },
+  { id: 'crescimento', name: 'Crescimento instrumental', sig: '4/4', steps: 16, spb: 4, range: [60, 140], desc: 'Build: bumbo e surdo crescendo até rufo de caixa. Use Virada ↑ ou o estilo seguinte para “soltar”.', levels: {
+    1: { k: '7...6...7...6...' },
+    2: { k: '8...7...8...7...', t3: '6.4.6.4.6.4.6.4.' },
+    3: { k: '8...8...8...8...', t3: '7.5.7.5.7.5.7.5.', s: '....6.......6...' },
+    4: { k: '9...9...9...9...', t3: '8...8...8...8...', s: '5454545465656565' } } },
+  { id: 'worship-68', name: 'Worship 6/8', sig: '6/8', steps: 12, spb: 6, range: [44, 76], desc: 'Seis por oito: BPM = pulso (semínima pontuada).', levels: {
+    1: { k: '9...........', x: '......6.....', h: '4.3.3.4.3.3.' },
+    2: { k: '9.......5...', s: '......7.....', h: '5.3.3.5.3.3.' },
+    3: { k: '9.......6...', s: '......8.....', h: '6.4.4.6.4...', o: '..........5.' },
+    4: { k: '9...5...7...', s: '......9.....', d: '7.5.5.7.5.5.', c: D24('8') } } },
+  { id: 'balada-68', name: 'Balada 6/8 marcada', sig: '6/8', steps: 12, spb: 6, range: [44, 72], desc: 'Seis por oito com bumbo nos dois pulsos (estilo gospel 12/8).', levels: {
+    1: { k: '9.....5.....', x: '......6.....', h: '4.3.3.4.3.3.' },
+    2: { k: '9.....6.....', s: '......8.....', h: '5.3.4.5.3.4.' },
+    3: { k: '9...5.7.....', s: '......9.....', d: '6.4.4.6.4.4.' },
+    4: { k: '9...6.8...5.', s: '......9.....', d: '8.5.6.8.5.6.', tb: '......6.....', c: D24('8') } } },
+  { id: 'balada-34', name: 'Balada 3/4', sig: '3/4', steps: 12, spb: 4, range: [60, 120], desc: 'Três por quatro (valsa lenta).', levels: {
+    1: { k: '9...........', x: '....5...5...', h: '4...3...3...' },
+    2: { k: '9.......4...', x: '....6...6...', h: '5.3.5.3.5.3.' },
+    3: { k: '9.......6...', s: '....7...7...', h: '6.4.6.4.6.4.' },
+    4: { k: '9.....5.....', s: '....8...8...', d: '7.5.6.5.6.5.', c: D24('8') } } }
+];
+const FILL_44 = { len: 8,
+  soft: { k: '9.......', s: '....3456' },
+  mid: { k: '9...9...', s: '5656....', t1: '....67..', t2: '......78' },
+  strong: { k: '9...9...', s: '67......', t1: '..78....', t2: '....78..', t3: '......89' } };
+const FILLS = {
+  '4/4': FILL_44, '3/4': FILL_44,
+  '6/8': { len: 6, soft: { k: '9.....', s: '..3456' }, mid: { s: '56....', t1: '..67..', t2: '....78' }, strong: { k: '9.....', s: '67....', t1: '..78..', t3: '....89' } }
+};
+/*STYLES-END*/
+const styleById = id => STYLES.find(s => s.id === id) || STYLES[1];
+function fillFor(st, level) { const f = FILLS[st.sig]; return { len: f.len, parts: level >= 4 ? f.strong : level === 3 ? f.mid : f.soft }; }
+function partsHaveAt(parts, inst, idx) { const p = parts[inst]; if (!p) return false; const v = p.charCodeAt(idx % p.length) - 48; return v > 0 && v <= 9; }
+
+/* =========================================================
+   BATERIA — sequenciador (relógio da Web Audio API)
+   ========================================================= */
+const Seq = { running: false, stopping: false, step: 0, bar: 0, next: 0, styleId: null, level: 2, pending: null, fill: null, ramp: null, paused: false, resume: false, end: false, crashNow: false, openHat: null, stopTimer: null };
+const LOOKAHEAD = 0.2;
+
+async function drumsStart() {
+  const gen = A.gen;
+  if (!await ensureAudio()) return;
+  if (gen !== A.gen) return;
+  if (!Kit.ready && !Object.keys(Kit.p).length) {
+    try { await buildKit(); } catch (e) { toast('Falha ao preparar a bateria: ' + e.message, 'err'); return; }
+    if (gen !== A.gen) return;
+  }
+  if (Seq.stopTimer != null) {
+    cancelLater(Seq.stopTimer); Seq.stopTimer = null;
+    seqHalt(); killVoices();
+    const fg = A.ch.drums.fade.gain, now = A.ctx.currentTime;
+    fg.cancelScheduledValues(now); fg.setValueAtTime(fg.value, now); fg.linearRampToValueAtTime(1, now + 0.03);
+  }
+  if (Seq.running) return;
+  Object.assign(Seq, { running: true, stopping: false, step: 0, bar: 0, styleId: S.drums.style, level: S.drums.intensity, pending: null, fill: null, ramp: null, paused: false, resume: false, end: false, crashNow: false });
+  Seq.next = A.ctx.currentTime + 0.08;
+  tickStart();
+  renderLive();
+}
+function seqHalt() {
+  tickStop();
+  Object.assign(Seq, { running: false, stopping: false, pending: null, fill: null, ramp: null, paused: false, resume: false, end: false, crashNow: false });
+}
+function drumsStopSoft(dur) {
+  if (!Seq.running || Seq.stopTimer != null) return;
+  Seq.stopping = true; Seq.fill = null; Seq.ramp = null; Seq.end = false;
+  fadeParam(A.ch.drums.fade.gain, 0, dur);
+  Seq.stopTimer = later(() => {
+    Seq.stopTimer = null; seqHalt(); killVoices(0.01);
+    const fg = A.ch.drums.fade.gain, now = A.ctx.currentTime;
+    fg.cancelScheduledValues(now); fg.setValueAtTime(0, now); fg.linearRampToValueAtTime(1, now + 0.05);
+    renderLive();
+  }, dur * 1000 + 80);
+  renderLive();
+}
+function drumsKill() {
+  if (Seq.stopTimer != null) { cancelLater(Seq.stopTimer); Seq.stopTimer = null; }
+  seqHalt(); killVoices();
+  if (A.ctx) { const fg = A.ch.drums.fade.gain, now = A.ctx.currentTime; fg.cancelScheduledValues(now); fg.setValueAtTime(fg.value, now); fg.linearRampToValueAtTime(1, now + 0.04); }
+  renderLive();
+}
+function uiAt(t, fn) { setTimeout(fn, Math.max(0, (t - A.ctx.currentTime) * 1000)); }
+
+function tick() {
+  if (!Seq.running || !A.ctx || A.ctx.state !== 'running') return;
+  const now = A.ctx.currentTime;
+  if (Seq.next < now - 0.05) Seq.next = now + 0.05;   // voltou de uma interrupção: não "despeja" batidas atrasadas
+  let guard = 0;
+  while (Seq.running && Seq.next < now + LOOKAHEAD && guard++ < 64) {
+    if (Seq.step === 0 && Seq.styleId !== S.drums.style) { Seq.styleId = S.drums.style; uiAt(Seq.next, renderLive); }
+    const st = styleById(Seq.styleId);
+    scheduleStep(st, Seq.step, Seq.next);
+    if (!Seq.running) break;
+    Seq.next += 60 / S.drums.bpm / st.spb;
+    if (++Seq.step >= st.steps) { Seq.step = 0; Seq.bar++; }
+  }
+}
+function scheduleStep(st, step, t) {
+  let crash = false, changed = false;
+  if (step === 0) {
+    if (Seq.end) {
+      if (!Seq.paused) { playDrum('c', t, 9); playDrum('k', t, 9); }
+      tickStop(); Seq.running = false; Seq.end = false; Seq.paused = false; Seq.fill = null; Seq.ramp = null;
+      uiAt(t, renderLive); return;
+    }
+    if (Seq.fill && Seq.fill.bar === Seq.bar - 1) {
+      if (S.drums.crashAfterFill) crash = true;
+      if (Seq.fill.up && Seq.level < 4) { Seq.level++; changed = true; }
+      Seq.fill = null; changed = true;
+    }
+    if (Seq.resume) { Seq.paused = false; Seq.resume = false; if (S.drums.crashOnResume) crash = true; changed = true; }
+    if (Seq.ramp) {
+      const r = Seq.ramp;
+      if (Seq.bar >= r.from && (Seq.bar - r.from) % r.every === 0) {
+        Seq.level = clamp(Seq.level + r.dir, 1, 4); changed = true;
+        if (Seq.level === r.to) Seq.ramp = null;
+      }
+    }
+    if (Seq.pending != null) { Seq.level = Seq.pending; Seq.pending = null; changed = true; }
+  } else if (S.drums.quant === 'beat' && step % st.spb === 0 && Seq.pending != null) {
+    Seq.level = Seq.pending; Seq.pending = null; changed = true;
+  }
+  if (Seq.crashNow) { crash = true; Seq.crashNow = false; changed = true; }
+  if (changed) { S.drums.intensity = Seq.level; save(); uiAt(t, renderLive); }
+
+  let parts = st.levels[Seq.level], idx = Seq.bar * st.steps + step;
+  if (Seq.fill && Seq.fill.bar === Seq.bar && step >= Seq.fill.start) { parts = Seq.fill.parts; idx = step - Seq.fill.start; }
+  if (Seq.paused) { if (crash) playDrum('c', t, 8); return; }
+  for (const inst in parts) {
+    const p = parts[inst], v = p.charCodeAt(idx % p.length) - 48;
+    if (v > 0 && v <= 9) playDrum(inst, t, v);
+  }
+  if (S.drums.snap && parts === st.levels[Seq.level] && (SNAP_POS[st.sig] || []).includes(step) && !partsHaveAt(parts, 'sn', idx))
+    playDrum('sn', t, 5 + Seq.level);
+  if (crash) {
+    if (!partsHaveAt(parts, 'c', idx)) playDrum('c', t, 8);
+    if (!partsHaveAt(parts, 'k', idx)) playDrum('k', t, 8);
+  }
+}
+function setIntensity(v) {
+  if (Seq.running && !Seq.stopping) { Seq.ramp = null; Seq.pending = v === Seq.level ? null : v; }
+  else { S.drums.intensity = v; Seq.level = v; save(); }
+  renderLive();
+}
+function requestFill(up) {
+  if (!Seq.running || Seq.stopping || Seq.paused) { toast('A bateria precisa estar tocando para fazer a virada.'); return; }
+  const st = styleById(Seq.styleId), f = fillFor(st, Seq.pending || Seq.level), start = st.steps - f.len;
+  const bar = Seq.step > start ? Seq.bar + 1 : Seq.bar;
+  Seq.fill = { bar, start, parts: f.parts, up: !!up };
+  renderLive();
+}
+function requestRamp(dir) {
+  if (!Seq.running || Seq.stopping) { toast('Inicie a bateria primeiro.'); return; }
+  const to = dir > 0 ? 4 : 1;
+  if (Seq.ramp && Seq.ramp.dir === dir) { Seq.ramp = null; renderLive(); return; }
+  if (Seq.level === to) { toast(dir > 0 ? 'Já está no Clímax.' : 'Já está no Suave.'); return; }
+  Seq.pending = null;
+  Seq.ramp = { dir, to, from: Seq.bar + 1, every: parseInt(S.drums.rampEvery, 10) || 2 };
+  renderLive();
+}
+async function crashNow() {
+  if (Seq.running && !Seq.stopping) { Seq.crashNow = true; return; }
+  if (!await ensureAudio()) return;
+  try { await buildKit(); } catch (e) { return; }
+  playDrum('c', A.ctx.currentTime + 0.01, 8);
+}
+function togglePause() {
+  if (!Seq.running || Seq.stopping) { drumsStart(); return; }
+  if (Seq.paused) Seq.resume = !Seq.resume;
+  else { Seq.paused = true; Seq.fill = null; Seq.ramp = null; }
+  renderLive();
+}
+function requestEnd() {
+  if (!Seq.running || Seq.stopping) return;
+  if (Seq.paused && !Seq.resume) { seqHalt(); renderLive(); return; }
+  Seq.end = !Seq.end; renderLive();
+}
+function setBpm(v) {
+  v = clamp(Math.round((+v || 0) * 2) / 2, 40, 200);   // aceita meio BPM (ex.: 70,5)
+  S.drums.bpm = v; save();
+  $('#bpmIn').value = v; $('#hdrBpm').textContent = v;
+}
+let taps = [];
+function tap() {
+  const t = performance.now();
+  if (taps.length && t - taps[taps.length - 1] > 2000) taps = [];
+  taps.push(t); if (taps.length > 6) taps.shift();
+  if (taps.length >= 2) {
+    let sum = 0; for (let i = 1; i < taps.length; i++) sum += taps[i] - taps[i - 1];
+    setBpm(60000 / (sum / (taps.length - 1)));
+  }
+  const b = $('#tapBtn'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 90);
+}
+
+/* =========================================================
+   Emergência
+   ========================================================= */
+function stopSoft() {
+  if (!A.ctx) return;
+  A.gen++;
+  const d = S.stopFade;
+  if (Pad.layers.length || Pad.busy) padStop(d);
+  if (Seq.running) drumsStopSoft(d);
+  renderLive();
+}
+function stopNow() {
+  A.gen++;
+  Pad.token++; Pad.busy = false;
+  for (const id of A.timers) clearTimeout(id);
+  A.timers.clear(); Seq.stopTimer = null;
+  seqHalt();
+  if (!A.ctx) { renderLive(); return; }
+  const c = A.ctx, now = c.currentTime, k = A.kill.gain;
+  k.cancelScheduledValues(now); k.setValueAtTime(k.value, now); k.linearRampToValueAtTime(0, now + 0.015);
+  for (const L of Pad.layers) { try { L.src.stop(now + 0.02); } catch (e) { } }
+  Pad.layers = []; Pad.playing = false; Pad.stopping = false;
+  for (const v of A.voices) { try { v.src.stop(now + 0.02); } catch (e) { } }
+  A.voices.clear(); Seq.openHat = null;
+  for (const ch of Object.values(A.ch)) { const g = ch.fade.gain; g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.setValueAtTime(1, now + 0.04); }
+  k.setValueAtTime(1, now + 0.05);
+  renderLive();
+}
+
+/* =========================================================
+   Tela ligada / interrupções
+   ========================================================= */
+let wakeLock = null, wakeErr = '';
+async function requestWake() {
+  if (!S.wakeLock) { if (wakeLock) { try { await wakeLock.release(); } catch (e) { } wakeLock = null; } renderWake(); return; }
+  if (!('wakeLock' in navigator)) { wakeErr = window.isSecureContext ? 'não suportado neste navegador' : 'precisa abrir o app via https (instalado) ou localhost'; renderWake(); return; }
+  if (wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeErr = '';
+    wakeLock.addEventListener('release', () => { wakeLock = null; renderWake(); });
+  } catch (e) { wakeErr = e.message || 'recusado'; }
+  renderWake();
+}
+function renderWake() {
+  const el = $('#wakeStatus'); if (!el) return;
+  el.textContent = !S.wakeLock ? 'Desativado.' : wakeLock ? 'Tela será mantida ligada. ✔' : 'Não foi possível manter a tela ligada: ' + (wakeErr || 'ative o áudio primeiro') + '. Ajuste o tempo de bloqueio do celular para o máximo.';
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (S.wakeLock && A.ctx) requestWake();
+    if (A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => { }).then(updateStatus);
+    updateStatus();
+  }
+});
+function updateStatus() {
+  const b = $('#audioState'), t = $('#audioStateTxt');
+  const st = A.ctx ? A.ctx.state : 'off';
+  b.classList.toggle('run', st === 'running');
+  b.classList.toggle('sus', A.ctx && st !== 'running');
+  t.textContent = st === 'running' ? 'Áudio ativo' : st === 'off' ? 'Áudio desligado' : 'Áudio pausado — toque';
+  $('#resumeBar').classList.toggle('hidden', !(A.ctx && st !== 'running'));
+}
+
+/* =========================================================
+   Interface
+   ========================================================= */
+function buildStatic() {
+  $('#keys').innerHTML = KEY_SHORT.map((k, i) => `<button data-act="key" data-v="${i}"><b>${k}</b><small>${KEY_ALT[i]}</small></button>`).join('');
+  const groups = {};
+  for (const s of STYLES) (groups[s.sig] = groups[s.sig] || []).push(s);
+  $('#styleSel').innerHTML = Object.entries(groups).map(([sig, arr]) => `<optgroup label="${sig}">${arr.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('');
+  $('#styleList').innerHTML = STYLES.map(s => `<button class="stylebtn" data-act="style" data-v="${s.id}"><b>${esc(s.name)}</b> <small>· ${s.sig} · ${s.range[0]}–${s.range[1]} BPM</small><br><small>${esc(s.desc)}</small></button>`).join('');
+  $('#impKey').innerHTML = KEY_FULL.map((k, i) => `<option value="${i}">${k} — ${KEY_PT[i]}</option>`).join('');
+  $('#verInfo').textContent = 'Versão ' + APP_VER;
+  $('#envInfo').textContent = (window.isSecureContext ? '' : 'Aberto como arquivo local: funciona, mas “manter tela ligada” e instalação offline exigem abrir pelo endereço https. ') + '';
+}
+function renderLive() {
+  $$('#keys button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.key));
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
+  const m = getModel(S.pad.model);
+  $('#padName').textContent = m.name;
+  let info = (m.cat || 'Sem categoria');
+  if (m.type === 'gen') info += ' · gerado';
+  else { const f = pickFile(m, S.key); if (f) { const sh = shiftFor(f.key, S.key); info += ' · ' + KEY_SHORT[f.key] + '→' + KEY_SHORT[S.key] + (sh ? ` (${sh > 0 ? '+' : ''}${sh} st)` : ''); } }
+  $('#padInfo').textContent = info;
+  const pt = $('#padTog');
+  pt.classList.toggle('on', padIsOn() && !Pad.busy);
+  pt.classList.toggle('busy', Pad.busy);
+  pt.classList.toggle('stopping', Pad.stopping);
+  const padTxt = Pad.busy ? 'preparando…' : Pad.stopping ? 'parando…' : Pad.playing ? 'tocando' : 'parado';
+  $('#padTogSub').textContent = padTxt;
+  const w = $('#padWarn');
+  if (m.quality === 'maior' && S.mode === 'menor') { w.textContent = 'Atenção: este pad contém acorde MAIOR e o tom está em menor. Pode soar errado — prefira um pad neutro ou importe um pad menor.'; w.classList.remove('hidden'); }
+  else if (m.quality === 'menor' && S.mode === 'maior') { w.textContent = 'Atenção: este pad contém acorde MENOR e o tom está em maior. Prefira um pad neutro ou maior.'; w.classList.remove('hidden'); }
+  else w.classList.add('hidden');
+
+  const st = styleById(Seq.running ? Seq.styleId : S.drums.style);
+  $('#styleSel').value = S.drums.style;
+  $('#styleInfo').textContent = st.sig + ' · sugerido ' + st.range[0] + '–' + st.range[1] + ' BPM' + (Seq.running && S.drums.style !== Seq.styleId ? ' · troca no próximo compasso' : '');
+  $$('#styleList .stylebtn').forEach(b => b.classList.toggle('on', b.dataset.v === S.drums.style));
+  const dt = $('#drTog');
+  const kitBusy = !Kit.ready && !!Kit.building;
+  const drOn = Seq.running && !Seq.stopping;
+  dt.classList.toggle('on', drOn && !Seq.paused);
+  dt.classList.toggle('stopping', Seq.stopping || (Seq.running && Seq.paused));
+  dt.classList.toggle('busy', kitBusy && !Seq.running);
+  const drTxt = Seq.stopping ? 'parando…' : Seq.end ? 'finalizando…' : Seq.running && Seq.paused ? (Seq.resume ? 'volta no compasso' : 'em pausa') : Seq.running ? 'tocando' : kitBusy ? 'preparando…' : 'parada';
+  $('#drTogSub').textContent = drTxt;
+  const cur = Seq.running ? Seq.level : S.drums.intensity;
+  const pend = Seq.running ? (Seq.pending || (Seq.ramp ? Seq.ramp.to : null)) : null;
+  $$('#intSeg button').forEach(b => { const v = +b.dataset.v; b.classList.toggle('on', v === cur); b.classList.toggle('pend', v === pend && v !== cur); });
+  $('#btnPause').textContent = Seq.running && Seq.paused ? (Seq.resume ? 'Cancelar retomada' : 'Retomar') : 'Pausar';
+  $('#btnPause').classList.toggle('armed', Seq.running && Seq.paused);
+  $('#btnEnd').classList.toggle('armed', Seq.end);
+  $('#btnEnd').textContent = Seq.end ? 'Finalizando…' : 'Finalizar';
+  $('#btnSnap').classList.toggle('armed', !!S.drums.snap);
+  $('#btnSnap').textContent = S.drums.snap ? 'Estalo: LIGADO' : 'Estalo 2 e 4';
+  $('#btnFill').classList.toggle('armed', !!(Seq.fill && !Seq.fill.up));
+  $('#btnFillUp').classList.toggle('armed', !!(Seq.fill && Seq.fill.up));
+  $('#btnRampUp').classList.toggle('armed', !!(Seq.ramp && Seq.ramp.dir > 0));
+  $('#btnRampDown').classList.toggle('armed', !!(Seq.ramp && Seq.ramp.dir < 0));
+
+  $('#kitStatus').textContent = 'Kit em uso: ' + (Kit.building ? 'carregando…' : Kit.type === 'acoustic' ? 'acústico (samples)' : Kit.type === 'synth' ? 'sintetizado' : 'ainda não carregado (carrega ao ativar o áudio)');
+  $('#hdrKey').textContent = keyName(S.key, S.mode);
+  $('#hdrBpm').textContent = S.drums.bpm;
+  $('#hdrSig').textContent = st.sig;
+  if (document.activeElement !== $('#bpmIn')) $('#bpmIn').value = S.drums.bpm;
+  $('#stopSoftInfo').textContent = S.stopFade + ' s';
+
+  $('#stripPad').classList.toggle('play', Pad.playing);
+  $('#stPad').textContent = padTxt + (S.mix.padMute ? ' · MUTE' : '');
+  $('#stripDrums').classList.toggle('play', Seq.running);
+  $('#stDrums').textContent = drTxt + (S.mix.drumsMute ? ' · MUTE' : '');
+  $('#stripMaster').classList.toggle('play', Pad.playing || Seq.running);
+  $$('[data-act="chMute"]').forEach(b => b.classList.toggle('on', !!S.mix[b.dataset.ch + 'Mute']));
+}
+function syncInputs() {
+  $$('[data-set]').forEach(el => {
+    const v = getPath(el.dataset.set);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+  });
+  $$('[data-out]').forEach(o => { const v = getPath(o.dataset.out); o.textContent = typeof v === 'number' && v % 1 ? (+v).toFixed(2).replace(/0$/, '') : v; });
+  $$('[data-mix]').forEach(el => { el.value = Math.round(S.mix[el.dataset.mix] * 100); const o = el.parentElement.querySelector('output'); if (o) o.textContent = el.value + '%'; });
+}
+function onSetting(path) {
+  if (!A.ctx) return;
+  const now = A.ctx.currentTime;
+  if (path === 'pad.tone') A.ch.pad.lp.frequency.setTargetAtTime(toneHz(S.pad.tone), now, 0.08);
+  else if (path === 'pad.lowcut') A.ch.pad.hp.frequency.setTargetAtTime(S.pad.lowcut, now, 0.08);
+  else if (path === 'drums.room') A.ch.drums.roomSend.gain.setTargetAtTime(S.drums.room, now, 0.08);
+  else if (path === 'pad.loopXf' || path === 'pad.maxLen') { for (const k of Array.from(Pad.cache.keys())) if (!k.startsWith('g-')) Pad.cache.delete(k); }
+  else if (path === 'pad.dir') { renderLive(); if (padIsOn()) padPlay(); }
+  else if (path === 'wakeLock') requestWake();
+  else if (path === 'drums.kit') rebuildKit();
+}
+function catOptions(sel) {
+  return ['<option value="">Sem categoria</option>'].concat(S.categories.map(c => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(c)}</option>`)).join('');
+}
+function renderPadList() {
+  const all = allModels(), groups = new Map();
+  for (const c of S.categories) groups.set(c, []);
+  groups.set('', []);
+  for (const m of all) { const k = S.categories.includes(m.cat) ? m.cat : ''; groups.get(k).push(m); }
+  let html = '';
+  for (const [cat, arr] of groups) {
+    if (!arr.length) continue;
+    html += `<div class="mgroup"><small>${esc(cat || 'Sem categoria')}</small>`;
+    for (const m of arr) {
+      const desc = m.type === 'gen' ? 'Gerado no app · neutro' : 'Arquivo · tons: ' + (m.files || []).map(f => KEY_SHORT[f.key]).join(', ') + ' · ' + (m.quality === 'neutro' ? 'neutro' : 'acorde ' + m.quality);
+      html += `<div class="mitem${m.id === S.pad.model ? ' sel' : ''}">
+        <button class="mmain" data-act="padSel" data-id="${esc(m.id)}"><b>${esc(m.name)}</b><small>${esc(desc)}</small></button>
+        <div class="mbtns">
+          <select data-chg="modelCat" data-id="${esc(m.id)}" aria-label="Categoria">${catOptions(m.cat)}</select>
+          <button data-act="modelRename" data-id="${esc(m.id)}">Renomear</button>
+          ${m.type === 'file' ? `<button class="danger" data-act="modelDel" data-id="${esc(m.id)}">Excluir</button>` : `<button data-act="padSel" data-id="${esc(m.id)}">Usar</button>`}
+        </div></div>`;
+    }
+    html += '</div>';
+  }
+  $('#padList').innerHTML = html;
+  $('#catList').innerHTML = S.categories.map((c, i) => `<div class="catrow"><span>${esc(c)}</span><button data-act="catRen" data-i="${i}">Renomear</button><button class="danger" data-act="catDel" data-i="${i}">Remover</button></div>`).join('') || '<p class="muted">Nenhuma categoria.</p>';
+  const tgt = $('#impTarget'), prev = tgt.value;
+  tgt.innerHTML = '<option value="new">Novo modelo</option>' + S.userModels.map(m => `<option value="${esc(m.id)}">Adicionar outro tom a: ${esc(m.name)}</option>`).join('');
+  if (prev && Array.from(tgt.options).some(o => o.value === prev)) tgt.value = prev;
+  $('#impCat').innerHTML = catOptions(S.categories[0] || '');
+  updateImpForm();
+}
+function updateImpForm() {
+  const isNew = $('#impTarget').value === 'new';
+  ['#impNameF', '#impQualF', '#impCatF'].forEach(s => $(s).classList.toggle('hidden', !isNew));
+}
+function setModelProp(id, prop, val) {
+  const um = S.userModels.find(m => m.id === id);
+  if (um) um[prop] = val;
+  else { S.genOv[id] = S.genOv[id] || {}; S.genOv[id][prop] = val; }
+  save();
+}
+
+/* ---------- Repertório ---------- */
+const styleName = id => { const s = STYLES.find(x => x.id === id); return s ? s.name : '—'; };
+const padName = id => { if (id === '') return 'sem pad'; const m = allModels().find(x => x.id === id); return m ? m.name : '—'; };
+const fmtBpm = v => String(v).replace('.', ',');
+function songKey(s) { return s.key == null ? null : ((s.key + S.morning) % 12 + 12) % 12; }
+function songKeyLabel(s) {
+  if (s.key == null) return 'tom não cadastrado';
+  const k = songKey(s);
+  return keyName(k, s.mode) + (S.morning ? ' (original ' + keyName(s.key, s.mode) + ')' : '');
+}
+function renderSongs() {
+  const sel = $('#songSel');
+  S.songIdx = clamp(S.songIdx, 0, Math.max(0, S.songs.length - 1));
+  sel.innerHTML = S.songs.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.name)}</option>`).join('') || '<option>Repertório vazio</option>';
+  sel.value = S.songIdx;
+  $$('#mornSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.morning));
+  const s = S.songs[S.songIdx];
+  if (s) {
+    const applied = S.songApplied === s.id;
+    const next = S.songs[S.songIdx + 1];
+    $('#songInfo').innerHTML = `<b style="color:var(--tx)">${esc(s.artist)}</b><br>Tom: <b style="color:var(--tx)">${esc(songKeyLabel(s))}</b> · <b style="color:var(--tx)">${s.bpmOk ? '' : '≈'}${fmtBpm(s.bpm)} BPM</b> · ${esc(styleName(s.style))} (${INT_NAMES[s.intensity]})${s.snap ? ' · estalo' : ''} · ${esc(padName(s.pad))}${s.reverb ? ' · reverb ' + s.reverb : ''}` +
+      (s.notes ? `<br><i>${esc(s.notes)}</i>` : '') + (next ? `<br>Próxima: ${esc(next.name)}` : '');
+    $('#btnSongApply').textContent = applied ? '✓ Aplicada — tocar de novo para reaplicar' : 'Aplicar esta música';
+  } else $('#songInfo').textContent = 'Cadastre músicas na aba Repertório.';
+  $('#songList').innerHTML = S.songs.map((s, i) => `<div class="mitem${S.songApplied === s.id ? ' sel' : ''}">
+      <button class="mmain" data-act="songEdit" data-i="${i}"><b>${i + 1}. ${esc(s.name)}</b><small>${esc(s.artist)} · Tom ${s.key == null ? '—' : esc(keyName(s.key, s.mode))} · ${s.bpmOk ? '' : '≈'}${fmtBpm(s.bpm)} BPM · ${esc(styleName(s.style))}${s.snap ? ' · estalo' : ''}${s.pad === '' ? ' · sem pad' : ''}</small></button>
+      <div class="mbtns"><button data-act="songEdit" data-i="${i}">Editar</button><button data-act="songMove" data-i="${i}" data-d="-1">▲</button><button data-act="songMove" data-i="${i}" data-d="1">▼</button></div></div>`).join('');
+}
+function applySong(i) {
+  const s = S.songs[i]; if (!s) return;
+  S.songIdx = i; S.songApplied = s.id;
+  let padChange = false;
+  const k = songKey(s);
+  if (k != null && (k !== S.key || S.mode !== s.mode)) { S.key = k; S.mode = s.mode; padChange = true; }
+  if (s.pad && s.pad !== S.pad.model && allModels().some(m => m.id === s.pad)) { S.pad.model = s.pad; padChange = true; }
+  const noPad = s.pad === '';
+  if (noPad && (padIsOn() || Pad.busy)) { padStop(S.pad.fadeOut); padChange = false; }
+  if (s.reverb && REVERB_ROOM[s.reverb] != null) { S.drums.room = REVERB_ROOM[s.reverb]; syncInputs(); onSetting('drums.room'); }
+  if (s.bpm) setBpm(s.bpm);
+  if (s.style && STYLES.some(x => x.id === s.style)) S.drums.style = s.style;
+  S.drums.snap = !!s.snap;
+  setIntensity(s.intensity || 1);
+  save(); renderSongs(); renderPadList(); renderLive();
+  if (padChange) { if (padIsOn()) padPlay(); else warmPad(); }
+  toast('Aplicada: ' + s.name + (k == null ? ' (tom não cadastrado — tom atual mantido)' : ' — ' + keyName(k, s.mode)) + (noPad ? ' · sem pad' : '') + (Seq.running ? '. Bateria muda no próximo compasso.' : ''));
+}
+function prewarmSong() {   // prepara o pad da música selecionada antes de "Aplicar", sem tocar nada
+  const s = S.songs[S.songIdx];
+  if (!A.ctx || !s || !s.pad) return;
+  const m = allModels().find(x => x.id === s.pad);
+  if (m) padSource(m, songKey(s) ?? S.key).catch(() => { });
+}
+function setMorning(v) {
+  S.morning = v; save();
+  const s = S.songs.find(x => x.id === S.songApplied);
+  if (s && s.key != null) { S.key = songKey(s); S.mode = s.mode; renderLive(); if (padIsOn()) padPlay(); else warmPad(); }
+  renderSongs();
+}
+let editIdx = null;
+function openSongEdit(i) {
+  editIdx = i;
+  const s = i == null ? { name: '', artist: '', key: null, mode: 'maior', bpm: S.drums.bpm, bpmOk: false, style: S.drums.style, intensity: 1, pad: S.pad.model, snap: false, notes: '' } : S.songs[i];
+  $('#seTitle').textContent = i == null ? 'Nova música' : 'Editar música';
+  $('#seKey').innerHTML = '<option value="">— não cadastrado —</option>' + KEY_FULL.map((k, j) => `<option value="${j}">${k} — ${KEY_PT[j]}</option>`).join('');
+  $('#seStyle').innerHTML = STYLES.map(x => `<option value="${x.id}">${esc(x.name)} (${x.sig})</option>`).join('');
+  $('#sePad').innerHTML = '<option value="">(sem pad)</option>' + allModels().map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  $('#seRev').value = s.reverb || 'leve';
+  $('#seName').value = s.name; $('#seArtist').value = s.artist;
+  $('#seKey').value = s.key == null ? '' : s.key; $('#seMode').value = s.mode;
+  $('#seBpm').value = s.bpm; $('#seBpmOk').checked = !!s.bpmOk;
+  $('#seStyle').value = s.style; $('#seInt').value = s.intensity; $('#sePad').value = s.pad;
+  $('#seSnap').checked = !!s.snap; $('#seNotes').value = s.notes || '';
+  $('#seDelete').classList.toggle('hidden', i == null);
+  $('#songEdit').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function saveSongEdit() {
+  const name = $('#seName').value.trim();
+  if (!name) { toast('Informe o nome da música.'); return; }
+  const kv = $('#seKey').value;
+  const data = { name, artist: $('#seArtist').value.trim(), key: kv === '' ? null : +kv, mode: $('#seMode').value,
+    bpm: clamp(Math.round((+$('#seBpm').value || 72) * 2) / 2, 40, 200), bpmOk: $('#seBpmOk').checked, style: $('#seStyle').value,
+    intensity: +$('#seInt').value, pad: $('#sePad').value, snap: $('#seSnap').checked, reverb: $('#seRev').value,
+    notes: $('#seNotes').value.trim(), edited: true };
+  if (editIdx == null) S.songs.push({ id: uid('s'), ...data });
+  else Object.assign(S.songs[editIdx], data);
+  save(); $('#songEdit').classList.add('hidden'); editIdx = null; renderSongs();
+  toast('Música salva.');
+}
+function captureLive() {
+  // o tom "ao vivo" pode estar com o ajuste da manhã: guarda o tom ORIGINAL
+  $('#seKey').value = ((S.key - S.morning) % 12 + 12) % 12;
+  $('#seMode').value = S.mode; $('#seBpm').value = S.drums.bpm; $('#seBpmOk').checked = true;
+  $('#seStyle').value = S.drums.style; $('#sePad').value = S.pad.model;
+  $('#seInt').value = Seq.running ? Seq.level : S.drums.intensity; $('#seSnap').checked = !!S.drums.snap;
+  toast(S.morning ? 'Capturado. O tom foi convertido para o original (sem o ajuste da manhã).' : 'Capturado. Confira e toque em Salvar.');
+}
+
+/* ---------- Importação de pads ---------- */
+async function importPad() {
+  const f = $('#impFile').files[0], stEl = $('#impStatus');
+  if (!f) { toast('Escolha um arquivo de áudio primeiro.'); return; }
+  if (!await ensureAudio()) return;
+  const btn = $('#btnImport'); btn.disabled = true; stEl.textContent = 'Lendo e verificando o arquivo…';
+  try {
+    const ab = await f.arrayBuffer();
+    let dur = 0;
+    try { const b = await decode(ab.slice(0)); dur = b.duration; } catch (e) { throw new Error('o navegador não conseguiu ler este formato. Tente MP3 ou WAV.'); }
+    if (dur < 4) throw new Error('áudio curto demais para pad (mínimo 4 s).');
+    const blobId = uid('a');
+    await IDB.put(blobId, { blob: new Blob([ab], { type: f.type || 'audio/mpeg' }), name: f.name, size: f.size, added: Date.now() });
+    const key = +$('#impKey').value, target = $('#impTarget').value;
+    const fileRec = { blobId, key, name: f.name, dur: Math.round(dur) };
+    if (target === 'new') {
+      const name = $('#impName').value.trim() || f.name.replace(/\.[^.]+$/, '');
+      const m = { id: uid('u'), name, cat: $('#impCat').value, quality: $('#impQual').value, files: [fileRec] };
+      S.userModels.push(m); S.pad.model = m.id;
+    } else {
+      const m = S.userModels.find(x => x.id === target);
+      if (!m) throw new Error('modelo de destino não encontrado.');
+      const old = m.files.find(x => x.key === key);
+      if (old) { m.files = m.files.filter(x => x !== old); IDB.del(old.blobId).catch(() => { }); Pad.cache.delete(old.blobId); }
+      m.files.push(fileRec);
+    }
+    save(); renderPadList(); renderLive();
+    $('#impFile').value = ''; $('#impName').value = '';
+    stEl.textContent = 'Importado: ' + f.name + ' (' + Math.round(dur) + ' s, tom ' + KEY_SHORT[key] + ').';
+    toast('Pad importado e guardado no aparelho.');
+    if (padIsOn()) padPlay();
+  } catch (e) {
+    stEl.textContent = 'Erro: ' + e.message;
+    toast('Não foi possível importar: ' + e.message, 'err');
+  } finally { btn.disabled = false; }
+}
+async function deleteModel(id) {
+  const m = S.userModels.find(x => x.id === id); if (!m) return;
+  if (!confirm('Excluir o modelo "' + m.name + '" e seus arquivos de áudio?')) return;
+  for (const f of m.files) { await IDB.del(f.blobId).catch(() => { }); Pad.cache.delete(f.blobId); }
+  S.userModels = S.userModels.filter(x => x !== m);
+  if (S.pad.model === id) { S.pad.model = GEN[1].id; if (padIsOn()) padPlay(); }
+  save(); renderPadList(); renderLive();
+}
+
+/* ---------- Backup ---------- */
+function blobToB64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); }); }
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+async function exportCfg() {
+  try {
+    const data = { app: 'banda-apoio-louvor', version: 1, exported: new Date().toISOString(), settings: S };
+    if ($('#expAudio').checked) {
+      data.audio = {};
+      for (const m of S.userModels) for (const f of m.files) {
+        const rec = await IDB.get(f.blobId);
+        if (rec && rec.blob) data.audio[f.blobId] = { name: rec.name, type: rec.blob.type, b64: await blobToB64(rec.blob) };
+      }
+    }
+    const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'banda-apoio-backup-' + stamp + '.json');
+  } catch (e) { toast('Falha ao exportar: ' + e.message, 'err'); }
+}
+async function importCfg(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.app !== 'banda-apoio-louvor' || !data.settings) throw new Error('arquivo não é um backup deste app.');
+    if (!confirm('Substituir as configurações atuais pelas do backup? O áudio em reprodução será interrompido.')) return;
+    if (data.audio) for (const [id, a] of Object.entries(data.audio)) {
+      const blob = await (await fetch('data:' + (a.type || 'audio/mpeg') + ';base64,' + a.b64)).blob();
+      await IDB.put(id, { blob, name: a.name, size: blob.size, added: Date.now() });
+    }
+    const merged = deepMerge(clone(DEF), data.settings);
+    localStorage.setItem(LS_KEY, JSON.stringify(merged));
+    stopNow();
+    location.reload();
+  } catch (e) { toast('Falha ao importar backup: ' + e.message, 'err'); }
+}
+async function renderDiag() {
+  const lines = [];
+  lines.push('Versão: ' + APP_VER);
+  lines.push('Contexto seguro (https): ' + (window.isSecureContext ? 'sim' : 'não'));
+  if (A.ctx) {
+    lines.push('Áudio: ' + A.ctx.state + ' · ' + A.ctx.sampleRate + ' Hz');
+    if (A.ctx.baseLatency != null) lines.push('Latência base: ' + Math.round(A.ctx.baseLatency * 1000) + ' ms' + (A.ctx.outputLatency ? ' · saída: ' + Math.round(A.ctx.outputLatency * 1000) + ' ms' : ''));
+    lines.push('Relógio da bateria: ' + (tickW ? 'Worker' : 'setInterval'));
+  } else lines.push('Áudio: não ativado');
+  lines.push('Pads em memória: ' + Pad.cache.size + ' · camadas tocando: ' + Pad.layers.length);
+  lines.push('Vozes de bateria agendadas: ' + A.voices.size + ' · kit: ' + (Kit.ready ? (Kit.type === 'acoustic' ? 'acústico' : 'sintetizado') : 'não preparado'));
+  if (navigator.storage && navigator.storage.estimate) {
+    try { const e = await navigator.storage.estimate(); lines.push('Armazenamento usado: ' + (e.usage / 1048576).toFixed(1) + ' MB de ' + (e.quota / 1048576).toFixed(0) + ' MB'); } catch (e) { }
+    if (navigator.storage.persisted) { try { lines.push('Armazenamento persistente: ' + ((await navigator.storage.persisted()) ? 'sim' : 'não')); } catch (e) { } }
+  }
+  lines.push('Modo offline (service worker): ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'ativo' : 'inativo'));
+  $('#diag').textContent = lines.join('\n');
+}
+
+/* ---------- Medidor do mixer ---------- */
+let meterOn = false;
+function meterLoop() {
+  if (!meterOn) return;
+  if (A.analyser) {
+    const buf = new Float32Array(A.analyser.fftSize); A.analyser.getFloatTimeDomainData(buf);
+    let pk = 0; for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i]); if (v > pk) pk = v; }
+    const db = pk > 0 ? 20 * Math.log10(pk) : -90;
+    $('#meterBar').style.width = clamp((db + 48) / 48 * 100, 0, 100) + '%';
+    $('#meterBar').style.background = db > -3 ? 'var(--warn)' : 'var(--acc)';
+    const red = A.limiter.reduction; const r = typeof red === 'number' ? red : (red && red.value) || 0;
+    $('#stLim').textContent = r < -0.5 ? 'limitador: ' + r.toFixed(1) + ' dB' : 'limitador ativo';
+  }
+  setTimeout(() => requestAnimationFrame(meterLoop), 80);
+}
+
+/* =========================================================
+   Eventos
+   ========================================================= */
+document.addEventListener('click', async e => {
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) {
+    $$('.tabs button').forEach(b => b.classList.toggle('on', b === tabBtn));
+    $$('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + tabBtn.dataset.tab));
+    meterOn = tabBtn.dataset.tab === 'mixer'; if (meterOn) meterLoop();
+    if (tabBtn.dataset.tab === 'config') { renderDiag(); renderWake(); }
+    window.scrollTo(0, 0);
+    return;
+  }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  switch (act) {
+    case 'unlock': await unlockAudio(); break;
+    case 'stopSoft': stopSoft(); break;
+    case 'stopNow': stopNow(); break;
+    case 'key': setKey(+v); break;
+    case 'mode': S.mode = v; save(); renderLive(); break;
+    case 'padToggle': if (padIsOn() || Pad.busy) padStop(S.pad.fadeOut); else padPlay(); break;
+    case 'padPrev': stepModel(-1); break;
+    case 'padNext': stepModel(1); break;
+    case 'padSel': setPadModel(b.dataset.id); break;
+    case 'drumsToggle': if (Seq.running && !Seq.stopping) drumsStopSoft(S.drums.fadeOut); else drumsStart(); break;
+    case 'bpm': setBpm(S.drums.bpm + (+b.dataset.d)); break;
+    case 'bpmSet': setBpm(+v); break;
+    case 'tap': tap(); break;
+    case 'int': setIntensity(+v); break;
+    case 'fill': requestFill(false); break;
+    case 'fillUp': requestFill(true); break;
+    case 'crash': crashNow(); break;
+    case 'pause': togglePause(); break;
+    case 'rampUp': requestRamp(1); break;
+    case 'rampDown': requestRamp(-1); break;
+    case 'end': requestEnd(); break;
+    case 'style':
+      S.drums.style = v; save(); renderLive();
+      if (Seq.running) toast('Novo estilo entra no próximo compasso.');
+      break;
+    case 'chOn': if (b.dataset.ch === 'pad') { if (!padIsOn()) padPlay(); } else drumsStart(); break;
+    case 'chMute': { const k = b.dataset.ch + 'Mute'; S.mix[k] = !S.mix[k]; save(); applyMix(b.dataset.ch); renderLive(); break; }
+    case 'chSoft': if (b.dataset.ch === 'pad') padStop(S.pad.fadeOut); else drumsStopSoft(S.drums.fadeOut); break;
+    case 'chNow': if (b.dataset.ch === 'pad') padKill(); else drumsKill(); break;
+    case 'import': importPad(); break;
+    case 'modelRename': {
+      const m = getModel(b.dataset.id); const n = prompt('Novo nome do modelo:', m.name);
+      if (n && n.trim()) { setModelProp(m.id, 'name', n.trim()); renderPadList(); renderLive(); }
+      break;
+    }
+    case 'modelDel': deleteModel(b.dataset.id); break;
+    case 'catAdd': {
+      const n = $('#catNew').value.trim();
+      if (!n) break;
+      if (S.categories.includes(n)) { toast('Essa categoria já existe.'); break; }
+      S.categories.push(n); $('#catNew').value = ''; save(); renderPadList(); break;
+    }
+    case 'catRen': {
+      const i = +b.dataset.i, old = S.categories[i], n = prompt('Novo nome da categoria:', old);
+      if (!n || !n.trim() || n.trim() === old) break;
+      if (S.categories.includes(n.trim())) { toast('Essa categoria já existe.'); break; }
+      S.categories[i] = n.trim();
+      for (const m of allModels()) if (m.cat === old) setModelProp(m.id, 'cat', n.trim());
+      save(); renderPadList(); renderLive(); break;
+    }
+    case 'catDel': {
+      const i = +b.dataset.i, old = S.categories[i];
+      if (!confirm('Remover a categoria "' + old + '"? Os modelos dela ficam em "Sem categoria".')) break;
+      S.categories.splice(i, 1);
+      for (const m of allModels()) if (m.cat === old) setModelProp(m.id, 'cat', '');
+      save(); renderPadList(); renderLive(); break;
+    }
+    case 'snap': S.drums.snap = !S.drums.snap; save(); renderLive(); break;
+    case 'morn': setMorning(+v); break;
+    case 'songStep': S.songIdx = clamp(S.songIdx + (+b.dataset.d), 0, S.songs.length - 1); save(); renderSongs(); prewarmSong(); break;
+    case 'songApply': applySong(S.songIdx); break;
+    case 'songEdit': openSongEdit(+b.dataset.i); break;
+    case 'songNew': openSongEdit(null); break;
+    case 'seSave': saveSongEdit(); break;
+    case 'seCancel': $('#songEdit').classList.add('hidden'); editIdx = null; break;
+    case 'seCapture': captureLive(); break;
+    case 'seDelete':
+      if (editIdx != null && confirm('Excluir "' + S.songs[editIdx].name + '" do repertório?')) {
+        const del = S.songs.splice(editIdx, 1)[0]; editIdx = null;
+        if (del && /^s\d+$/.test(del.id)) S.deletedSeeds.push(del.id); $('#songEdit').classList.add('hidden'); save(); renderSongs();
+      }
+      break;
+    case 'songMove': {
+      const i = +b.dataset.i, j = i + (+b.dataset.d);
+      if (j < 0 || j >= S.songs.length) break;
+      [S.songs[i], S.songs[j]] = [S.songs[j], S.songs[i]]; save(); renderSongs(); break;
+    }
+    case 'export': exportCfg(); break;
+    case 'diag': renderDiag(); break;
+    case 'wipe':
+      if (!confirm('Apagar TODAS as configurações e áudios importados deste app? Não dá para desfazer.')) break;
+      stopNow(); localStorage.removeItem(LS_KEY);
+      try { if (IDB.db) IDB.db.close(); indexedDB.deleteDatabase('bandaApoio'); } catch (err) { }
+      setTimeout(() => location.reload(), 300); break;
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.mix) {
+    S.mix[el.dataset.mix] = el.value / 100; save(); applyMix(el.dataset.mix);
+    $$(`[data-mix="${el.dataset.mix}"]`).forEach(x => { if (x !== el) x.value = el.value; const o = x.parentElement.querySelector('output'); if (o) o.textContent = el.value + '%'; });
+    return;
+  }
+  if (el.dataset.set && el.type === 'range') {
+    setPath(el.dataset.set, +el.value); save(); syncInputs(); onSetting(el.dataset.set);
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'styleSel') { S.drums.style = el.value; save(); renderLive(); if (Seq.running) toast('Novo estilo entra no próximo compasso.'); return; }
+  if (el.id === 'bpmIn') { setBpm(el.value); return; }
+  if (el.id === 'songSel') { S.songIdx = +el.value; save(); renderSongs(); prewarmSong(); return; }
+  if (el.id === 'impTarget') { updateImpForm(); return; }
+  if (el.id === 'impCfg') { if (el.files[0]) importCfg(el.files[0]); el.value = ''; return; }
+  if (el.dataset.chg === 'modelCat') { setModelProp(el.dataset.id, 'cat', el.value); renderPadList(); renderLive(); return; }
+  if (el.dataset.set && el.type !== 'range') {
+    const val = el.type === 'checkbox' ? el.checked : el.value;
+    setPath(el.dataset.set, val); save(); syncInputs(); onSetting(el.dataset.set);
+    if (el.dataset.set === 'latency') toast('A nova latência vale depois de recarregar o app.');
+  }
+});
+$('#bpmIn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+window.addEventListener('error', e => toast('Erro inesperado: ' + (e.message || e), 'err'));
+window.addEventListener('unhandledrejection', e => toast('Erro inesperado: ' + ((e.reason && e.reason.message) || e.reason), 'err'));
+
+/* =========================================================
+   Início
+   ========================================================= */
+buildStatic();
+syncInputs();
+renderPadList();
+renderSongs();
+renderLive();
+updateStatus();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW', err));
+}
+</script>
+</body>
+</html>

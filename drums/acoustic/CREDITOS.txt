@@ -1,0 +1,13 @@
+Amostras de bateria acústica desta pasta
+
+Origem: Virtuosity Drums — Versilian Studios e Karoryfer Samples
+        Gravado na Virtuosity Musical Instruments (Boston, EUA), baterista Austin McMahon.
+        Percussão auxiliar (shaker, pandeirola) do VSCO 2 Pro, incluída no mesmo pacote.
+Fonte:  https://github.com/sfzinstruments/virtuosity_drums
+Licença: CC0 1.0 Universal (domínio público). Uso livre, inclusive em apresentações
+         e eventos, sem necessidade de crédito ou pagamento.
+
+Processamento feito para este app: seleção de camadas de intensidade e variações,
+mixagem dos microfones (peça + overhead + sala), corte, fade-out, conversão para
+WAV 16 bits / 44,1 kHz e normalização por peça (as diferenças de força entre as
+camadas foram preservadas).
